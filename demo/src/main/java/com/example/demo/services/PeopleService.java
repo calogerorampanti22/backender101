@@ -29,8 +29,8 @@ public class PeopleService {
             return null;
         }
 
-        if(!person.getFirstName().isBlank()) personToUpdate.get().setFirstName(person.getFirstName());
-        if(!person.getLastName().isBlank()) personToUpdate.get().setLastName(person.getLastName());
+        if(person.getFirstName() != null && !person.getFirstName().isBlank()) personToUpdate.get().setFirstName(person.getFirstName());
+        if(person.getLastName() != null && !person.getLastName().isBlank()) personToUpdate.get().setLastName(person.getLastName());
         if(person.getAge() != null) personToUpdate.get().setAge(person.getAge());
 
         return personDao.updatePerson(personToUpdate.get());
