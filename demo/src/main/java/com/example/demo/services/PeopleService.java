@@ -21,6 +21,21 @@ public class PeopleService {
         return peopleRepository.findAll();
     }
 
+    public Person updatePerson(Person person) {
+        Optional<Person> personToUpdate = peopleRepository.findById(person.getId());
+
+        if (personToUpdate.isEmpty()) {
+            return null;
+        }
+
+        personToUpdate.get().setFirstName(person.getFirstName());
+        personToUpdate.get().setLastName(person.getLastName());
+        personToUpdate.get().setAge(person.getAge());
+
+        return peopleRepository.save(personToUpdate.get());
+
+    }
+
     public void deletePerson(Person person) {
         if(!peopleRepository.existsById(person.getId())) {
             return;
