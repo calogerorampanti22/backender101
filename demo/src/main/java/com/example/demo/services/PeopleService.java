@@ -1,5 +1,6 @@
 package com.example.demo.services;
 
+import com.example.demo.daos.PersonDao;
 import com.example.demo.entities.Person;
 import com.example.demo.repositories.PeopleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,18 +12,18 @@ import java.util.Optional;
 @Service
 public class PeopleService {
     @Autowired
-    private PeopleRepository peopleRepository;
+    private PersonDao personDao;
 
     public Person addNewPerson(Person person) {
-        return peopleRepository.save(person);
+        return personDao.createPerson(person);
     }
 
     public List<Person> getAllPeople() {
-        return peopleRepository.findAll();
+        return personDao.findAllPeople();
     }
 
     public Person updatePerson(Person person) {
-        Optional<Person> personToUpdate = peopleRepository.findById(person.getId());
+        Optional<Person> personToUpdate = personDao.findPersonById(person.getId());
 
         if (personToUpdate.isEmpty()) {
             return null;
@@ -32,15 +33,15 @@ public class PeopleService {
         personToUpdate.get().setLastName(person.getLastName());
         personToUpdate.get().setAge(person.getAge());
 
-        return peopleRepository.save(personToUpdate.get());
-
+        return personDao.updatePerson(personToUpdate.get());
     }
 
     public void deletePerson(Person person) {
-        if(!peopleRepository.existsById(person.getId())) {
+        Optional<Person> personToDelete = personDao.findPersonById(person.getId());
+        if(personToDelete.isEmpty()) {
             return;
         }
 
-        peopleRepository.delete(person);
+        personDao.deletePerson(person);
     }
 }
