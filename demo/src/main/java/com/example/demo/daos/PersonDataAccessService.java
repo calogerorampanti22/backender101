@@ -30,12 +30,17 @@ public class PersonDataAccessService implements PersonDao {
     }
 
     @Override
-    public void deletePerson(Person person) {
-        peopleRepository.delete(person);
+    public void deletePersonById(Long personId) {
+        peopleRepository.deleteById(personId);
     }
 
     @Override
     public Optional<Person> findPersonById(Long id) {
         return peopleRepository.findById(id);
+    }
+
+    @Override
+    public boolean existsPersonById(Long id) {
+        return peopleRepository.existsById(id);
     }
 }

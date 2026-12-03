@@ -9,7 +9,8 @@ public interface PersonDao {
     Person createPerson(Person person);
     List<Person> findAllPeople();
     Person updatePerson(Person person);
-    void deletePerson(Person person);
+    void deletePersonById(Long personId);
 
     Optional<Person> findPersonById(Long id);
+    boolean existsPersonById(Long id);
 }

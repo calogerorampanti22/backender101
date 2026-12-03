@@ -36,12 +36,11 @@ public class PeopleService {
         return personDao.updatePerson(personToUpdate.get());
     }
 
-    public void deletePerson(Person person) {
-        Optional<Person> personToDelete = personDao.findPersonById(person.getId());
-        if(personToDelete.isEmpty()) {
-            return;
-        }
+    public void deletePerson(Long personId) {
+    if(!personDao.existsPersonById(personId)) {
+        return;
+    }
 
-        personDao.deletePerson(person);
+        personDao.deletePersonById(personId);
     }
 }
