@@ -1,0 +1,41 @@
+package com.example.demo.daos;
+
+import com.example.demo.entities.Person;
+import com.example.demo.repositories.PeopleRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public class PersonDataAccessService implements PersonDao {
+
+    @Autowired
+    private PeopleRepository peopleRepository;
+
+    @Override
+    public Person createPerson(Person person) {
+        return peopleRepository.save(person);
+    }
+
+    @Override
+    public List<Person> findAllPeople() {
+        return peopleRepository.findAll();
+    }
+
+    @Override
+    public Person updatePerson(Person person) {
+        return peopleRepository.save(person);
+    }
+
+    @Override
+    public void deletePerson(Person person) {
+        peopleRepository.delete(person);
+    }
+
+    @Override
+    public Optional<Person> findPersonById(Long id) {
+        return peopleRepository.findById(id);
+    }
+}
