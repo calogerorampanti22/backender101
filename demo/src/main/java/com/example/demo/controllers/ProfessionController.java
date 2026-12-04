@@ -1,0 +1,25 @@
+package com.example.demo.controllers;
+
+import com.example.demo.entities.Profession;
+import com.example.demo.services.ProfessionsService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/professions")
+public class ProfessionController {
+    @Autowired
+    private ProfessionsService professionsService;
+
+    @PostMapping("/create")
+    public Profession createProfession(@RequestBody Profession profession) {
+        return professionsService.addNewProfession(profession);
+    }
+
+    @GetMapping("/readAll")
+    public List<Profession> readAllProfessions() {
+        return professionsService.getAllProfessions();
+    }
+}
