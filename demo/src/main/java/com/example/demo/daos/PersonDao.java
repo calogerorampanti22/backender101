@@ -15,4 +15,6 @@ public interface PersonDao {
     boolean existsPersonById(Long id);
 
     Optional<Person> findPersonByNames(String firstName, String lastName);
+
+    List<Person> findPeopleByProfessionId(Long professionId);
 }

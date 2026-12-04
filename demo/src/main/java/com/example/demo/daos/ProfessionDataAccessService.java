@@ -24,12 +24,22 @@ public class ProfessionDataAccessService implements ProfessionDao {
     }
 
     @Override
+    public Profession updateProfession(Profession profession) {
+        return professionsRepository.save(profession);
+    }
+
+    @Override
+    public void deleteProfessionById(Long professionId) {
+        professionsRepository.deleteById(professionId);
+    }
+
+    @Override
     public boolean existsByName(String name) {
         return professionsRepository.existsByName(name);
     }
 
     @Override
-    public Optional<Profession> findByName(String name) {
-        return professionsRepository.findByName(name);
+    public Optional<Profession> findById(Long id) {
+        return professionsRepository.findById(id);
     }
 }

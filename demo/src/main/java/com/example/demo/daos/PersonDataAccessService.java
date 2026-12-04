@@ -48,4 +48,9 @@ public class PersonDataAccessService implements PersonDao {
     public Optional<Person> findPersonByNames(String firstName, String lastName) {
         return peopleRepository.findByFirstNameAndLastName(firstName, lastName);
     }
+
+    @Override
+    public List<Person> findPeopleByProfessionId(Long professionId) {
+        return peopleRepository.findAllByProfessionId(professionId);
+    }
 }

@@ -8,8 +8,10 @@ import java.util.Optional;
 public interface ProfessionDao {
     Profession createProfession(Profession profession);
     List<Profession> findAllProfessions();
+    Profession updateProfession(Profession profession);
+    void deleteProfessionById(Long professionId);
 
     boolean existsByName(String name);
 
-    Optional<Profession> findByName(String name);
+    Optional<Profession> findById(Long id);
 }

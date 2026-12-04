@@ -27,6 +27,16 @@ public class ProfessionController {
         return professionsService.getAllProfessions();
     }
 
+    @PutMapping("/update")
+    public Profession updateProfession(@RequestBody Profession profession) {
+        return professionsService.updateProfession(profession);
+    }
+
+    @DeleteMapping("/{id}/delete")
+    public void deleteProfession(@PathVariable Long id) {
+        professionsService.deleteProfession(id);
+    }
+
     @GetMapping("/profession")
     public Profession getProfessionByPerson(@RequestParam String firstName, @RequestParam String lastName) {
         return peopleService.getProfessionByPersonFirstNameAndLastName(firstName, lastName);
