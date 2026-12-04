@@ -1,8 +1,7 @@
 package com.example.demo.services;
 
 import com.example.demo.controllers.Person.requests.CreatePersonRequest;
-import com.example.demo.controllers.Person.responses.CreatePersonResponse;
-import com.example.demo.controllers.Person.responses.ReadAllPeopleResponse;
+import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
@@ -24,7 +23,7 @@ public class PeopleService {
     @Autowired
     private ProfessionDao professionDao;
 
-    public CreatePersonResponse addNewPerson(CreatePersonRequest request) {
+    public PersonResponse addNewPerson(CreatePersonRequest request) {
 
         // Controllo se esiste una professione con l'id passato nella request
         Optional<Profession> profession = professionDao.findById(request.professionId());
@@ -37,7 +36,7 @@ public class PeopleService {
         return personMapper.toDTO(personDao.createPerson(person));
     }
 
-    public List<ReadAllPeopleResponse> getAllPeople() {
+    public List<PersonResponse> getAllPeople() {
         return personMapper.toDTO(personDao.findAllPeople());
     }
 
