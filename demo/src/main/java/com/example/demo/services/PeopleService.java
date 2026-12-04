@@ -1,8 +1,9 @@
 package com.example.demo.services;
 
 import com.example.demo.daos.PersonDao;
+import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
-import com.example.demo.repositories.PeopleRepository;
+import com.example.demo.entities.Profession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,8 +14,17 @@ import java.util.Optional;
 public class PeopleService {
     @Autowired
     private PersonDao personDao;
+    @Autowired
+    private ProfessionDao professionDao;
 
     public Person addNewPerson(Person person) {
+
+        Optional<Profession> professionToAdd = professionDao.findByName(person.getProfession().getName());
+        if(professionToAdd.isPresent()) { // Se una professione con quel nome esiste già, imposto quella
+            person.setProfession(professionToAdd.get());
+        }
+
+        professionDao.createProfession(person.getProfession());
         return personDao.createPerson(person);
     }
 
@@ -42,5 +52,14 @@ public class PeopleService {
     }
 
         personDao.deletePersonById(personId);
+    }
+
+    public Profession getProfessionByPersonFirstNameAndLastName(String firstName, String lastName) {
+        Optional<Person> personToFind = personDao.findPersonByNames(firstName, lastName);
+        if(personToFind.isEmpty()) {
+            return null;
+        }
+
+        return personToFind.get().getProfession();
     }
 }
