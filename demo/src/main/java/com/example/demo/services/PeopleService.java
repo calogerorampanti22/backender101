@@ -1,9 +1,12 @@
 package com.example.demo.services;
 
+import com.example.demo.controllers.Person.requests.CreatePersonRequest;
+import com.example.demo.controllers.Person.responses.CreatePersonResponse;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
 import com.example.demo.entities.Profession;
+import com.example.demo.mappers.PersonMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -16,16 +19,21 @@ public class PeopleService {
     @Autowired
     private PersonDao personDao;
     @Autowired
+    private PersonMapper personMapper;
+    @Autowired
     private ProfessionDao professionDao;
 
-    public Person addNewPerson(Person person) {
+    public CreatePersonResponse addNewPerson(CreatePersonRequest request) {
 
-        Optional<Profession> professionToAdd = professionDao.findById(person.getProfession().getId());
-        // Se una professione con quel nome esiste già, imposto quella
-        professionToAdd.ifPresent(person::setProfession);
+        // Controllo se esiste una professione con l'id passato nella request
+        Optional<Profession> profession = professionDao.findById(request.professionId());
+        if(profession.isEmpty()) {
+            return null;
+        }
+         // Conversione da DTO a Entity
+        Person person = personMapper.toEntity(request, profession.get());
 
-        professionDao.createProfession(person.getProfession());
-        return personDao.createPerson(person);
+        return personMapper.toDTO(personDao.createPerson(person));
     }
 
     public List<Person> getAllPeople() {

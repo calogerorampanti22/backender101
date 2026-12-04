@@ -1,6 +1,8 @@
-package com.example.demo.controllers;
+package com.example.demo.controllers.Person;
 
 
+import com.example.demo.controllers.Person.requests.CreatePersonRequest;
+import com.example.demo.controllers.Person.responses.CreatePersonResponse;
 import com.example.demo.entities.Person;
 import com.example.demo.services.PeopleService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,8 +18,8 @@ public class PersonController {
     private PeopleService peopleService;
 
     @PostMapping("/create")
-    public Person createPerson(@RequestBody Person person) {
-        return peopleService.addNewPerson(person);
+    public CreatePersonResponse createPerson(@RequestBody CreatePersonRequest request) {
+        return peopleService.addNewPerson(request);
     }
 
     @GetMapping("/readAll")
