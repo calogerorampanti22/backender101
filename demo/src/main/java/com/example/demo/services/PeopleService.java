@@ -6,6 +6,7 @@ import com.example.demo.entities.Person;
 import com.example.demo.entities.Profession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,8 +40,8 @@ public class PeopleService {
             return null;
         }
 
-        if(person.getFirstName() != null && !person.getFirstName().isBlank()) personToUpdate.get().setFirstName(person.getFirstName());
-        if(person.getLastName() != null && !person.getLastName().isBlank()) personToUpdate.get().setLastName(person.getLastName());
+        if(StringUtils.hasText(person.getFirstName())) personToUpdate.get().setFirstName(person.getFirstName());
+        if(StringUtils.hasText(person.getLastName())) personToUpdate.get().setLastName(person.getLastName());
         if(person.getAge() != null) personToUpdate.get().setAge(person.getAge());
 
         return personDao.updatePerson(personToUpdate.get());
