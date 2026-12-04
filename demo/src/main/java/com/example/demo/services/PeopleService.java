@@ -20,10 +20,9 @@ public class PeopleService {
 
     public Person addNewPerson(Person person) {
 
-        Optional<Profession> professionToAdd = professionDao.findByName(person.getProfession().getName());
-        if(professionToAdd.isPresent()) { // Se una professione con quel nome esiste già, imposto quella
-            person.setProfession(professionToAdd.get());
-        }
+        Optional<Profession> professionToAdd = professionDao.findById(person.getProfession().getId());
+        // Se una professione con quel nome esiste già, imposto quella
+        professionToAdd.ifPresent(person::setProfession);
 
         professionDao.createProfession(person.getProfession());
         return personDao.createPerson(person);
@@ -57,10 +56,7 @@ public class PeopleService {
 
     public Profession getProfessionByPersonFirstNameAndLastName(String firstName, String lastName) {
         Optional<Person> personToFind = personDao.findPersonByNames(firstName, lastName);
-        if(personToFind.isEmpty()) {
-            return null;
-        }
+        return personToFind.map(Person::getProfession).orElse(null);
 
-        return personToFind.get().getProfession();
     }
 }
