@@ -43,4 +43,9 @@ public class PersonDataAccessService implements PersonDao {
     public boolean existsPersonById(Long id) {
         return peopleRepository.existsById(id);
     }
+
+    @Override
+    public Optional<Person> findPersonByNames(String firstName, String lastName) {
+        return peopleRepository.findByFirstNameAndLastName(firstName, lastName);
+    }
 }

@@ -1,6 +1,7 @@
 package com.example.demo.controllers;
 
 import com.example.demo.entities.Profession;
+import com.example.demo.services.PeopleService;
 import com.example.demo.services.ProfessionsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,9 @@ public class ProfessionController {
     @Autowired
     private ProfessionsService professionsService;
 
+    @Autowired
+    private PeopleService peopleService;
+
     @PostMapping("/create")
     public Profession createProfession(@RequestBody Profession profession) {
         return professionsService.addNewProfession(profession);
@@ -21,5 +25,10 @@ public class ProfessionController {
     @GetMapping("/readAll")
     public List<Profession> readAllProfessions() {
         return professionsService.getAllProfessions();
+    }
+
+    @GetMapping("/profession")
+    public Profession getProfessionByPerson(@RequestParam String firstName, @RequestParam String lastName) {
+        return peopleService.getProfessionByPersonFirstNameAndLastName(firstName, lastName);
     }
 }
