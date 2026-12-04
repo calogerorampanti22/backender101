@@ -3,6 +3,7 @@ package com.example.demo.controllers.Person;
 
 import com.example.demo.controllers.Person.requests.CreatePersonRequest;
 import com.example.demo.controllers.Person.responses.CreatePersonResponse;
+import com.example.demo.controllers.Person.responses.ReadAllPeopleResponse;
 import com.example.demo.entities.Person;
 import com.example.demo.services.PeopleService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ public class PersonController {
     }
 
     @GetMapping("/readAll")
-    public List<Person> readAllPeople() {
+    public List<ReadAllPeopleResponse> readAllPeople() {
         return peopleService.getAllPeople();
     }
 

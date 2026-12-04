@@ -2,6 +2,7 @@ package com.example.demo.services;
 
 import com.example.demo.controllers.Person.requests.CreatePersonRequest;
 import com.example.demo.controllers.Person.responses.CreatePersonResponse;
+import com.example.demo.controllers.Person.responses.ReadAllPeopleResponse;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
@@ -36,8 +37,8 @@ public class PeopleService {
         return personMapper.toDTO(personDao.createPerson(person));
     }
 
-    public List<Person> getAllPeople() {
-        return personDao.findAllPeople();
+    public List<ReadAllPeopleResponse> getAllPeople() {
+        return personMapper.toDTO(personDao.findAllPeople());
     }
 
     public Person updatePerson(Person person) {
