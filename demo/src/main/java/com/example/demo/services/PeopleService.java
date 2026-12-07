@@ -39,10 +39,12 @@ public class PeopleService {
         if(person.getProfession() != null) { // Se è presente nella request
             // Controllo se il lavoro è presente nel database
             Optional<Profession> profession = professionDao.findByName(person.getProfession().getName());
-            if(profession.isEmpty()) {
-                professionDao.createProfession(profession.get());
+            if(profession.isEmpty()) { // Se non è presente lo aggiungo
+                Profession created = professionDao.createProfession(person.getProfession());
+                person.setProfession(created);
+            } else {
+                person.setProfession(profession.get());
             }
-            person.setProfession(profession.get());
         }
 
         return personMapper.toDTO(personDao.createPerson(person));
@@ -68,10 +70,11 @@ public class PeopleService {
             // Controllo se il lavoro è presente nel database
             Optional<Profession> profession = professionDao.findByName(personToUpdate.getProfession().getName());
             if(profession.isEmpty()) { // Se non è presente, lo creo
-                professionDao.createProfession(personToUpdate.getProfession());
+                Profession created = professionDao.createProfession(personToUpdate.getProfession());
+                person.get().setProfession(created);
+            } else {
+                person.get().setProfession(profession.get());
             }
-
-            person.get().setProfession(profession.get());
         }
 
         if(StringUtils.hasText(personToUpdate.getFirstName())) person.get().setFirstName(personToUpdate.getFirstName());
