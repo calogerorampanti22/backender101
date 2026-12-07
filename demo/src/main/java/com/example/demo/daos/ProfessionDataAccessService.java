@@ -42,4 +42,9 @@ public class ProfessionDataAccessService implements ProfessionDao {
     public Optional<Profession> findById(Long id) {
         return professionsRepository.findById(id);
     }
+
+    @Override
+    public Optional<Profession> findByName(String name) {
+        return professionsRepository.findByName(name);
+    }
 }

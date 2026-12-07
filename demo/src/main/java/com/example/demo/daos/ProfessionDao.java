@@ -14,4 +14,5 @@ public interface ProfessionDao {
     boolean existsByName(String name);
 
     Optional<Profession> findById(Long id);
+    Optional<Profession> findByName(String name);
 }
