@@ -3,7 +3,6 @@ package com.example.demo.mappers;
 import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.entities.Person;
-import com.example.demo.entities.Profession;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -17,6 +16,5 @@ public interface PersonMapper {
 
     // Person Response
     PersonResponse toDTO(Person person);
-
     List<PersonResponse> toDTO(List<Person> people);
 }
