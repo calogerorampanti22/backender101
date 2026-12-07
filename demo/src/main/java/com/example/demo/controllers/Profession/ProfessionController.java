@@ -1,5 +1,6 @@
 package com.example.demo.controllers.Profession;
 
+import com.example.demo.controllers.Profession.requests.ProfessionRequest;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.entities.Profession;
 import com.example.demo.services.PeopleService;
@@ -19,18 +20,18 @@ public class ProfessionController {
     private PeopleService peopleService;
 
     @PostMapping("/create")
-    public Profession createProfession(@RequestBody Profession profession) {
-        return professionsService.addNewProfession(profession);
+    public ProfessionResponse createProfession(@RequestBody ProfessionRequest request) {
+        return professionsService.addNewProfession(request);
     }
 
     @GetMapping("/readAll")
-    public List<Profession> readAllProfessions() {
+    public List<ProfessionResponse> readAllProfessions() {
         return professionsService.getAllProfessions();
     }
 
-    @PutMapping("/update")
-    public Profession updateProfession(@RequestBody Profession profession) {
-        return professionsService.updateProfession(profession);
+    @PutMapping("/{id}/update")
+    public ProfessionResponse updateProfession(@PathVariable Long id, @RequestBody ProfessionRequest request) {
+        return professionsService.updateProfession(id, request);
     }
 
     @DeleteMapping("/{id}/delete")
