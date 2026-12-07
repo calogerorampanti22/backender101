@@ -5,6 +5,7 @@ import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.controllers.Profession.requests.ProfessionRequest;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.daos.PersonDao;
+import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
 import com.example.demo.entities.Profession;
 import com.example.demo.mappers.PersonMapper;
@@ -24,6 +25,8 @@ public class PeopleService {
     @Autowired
     private PersonMapper personMapper;
     @Autowired
+    private ProfessionDao professionDao;
+    @Autowired
     private ProfessionsService professionService;
     @Autowired
     private ProfessionMapper professionMapper;
@@ -34,7 +37,10 @@ public class PeopleService {
 
         // Controllo se è presente un lavoro nella request
         if(person.getProfession() != null) { // Se è presente nella request
-            professionService.addNewProfession(person.getProfession()); // Questo metodo controlla internamente se il lavoro esiste già
+            // Controllo se il lavoro è presente nel database
+            if(!professionDao.existsByName(person.getProfession().getName())) {
+                person.setProfession(professionDao.createProfession(person.getProfession()));
+            }
         }
 
         return personMapper.toDTO(personDao.createPerson(person));
@@ -57,13 +63,15 @@ public class PeopleService {
 
         // Controllo se è presente un lavoro nella request
         if(personToUpdate.getProfession() != null) { // Se è presente nella request
-            professionService.addNewProfession(personToUpdate.getProfession()); // Questo metodo controlla internamente se il lavoro esiste già
+            // Controllo se il lavoro è presente nel database
+            if(!professionDao.existsByName(personToUpdate.getProfession().getName())) {
+                personToUpdate.setProfession(professionDao.createProfession(personToUpdate.getProfession()));
+            }
         }
 
         if(StringUtils.hasText(personToUpdate.getFirstName())) person.get().setFirstName(personToUpdate.getFirstName());
         if(StringUtils.hasText(personToUpdate.getLastName())) person.get().setLastName(personToUpdate.getLastName());
         if(personToUpdate.getAge() != null) person.get().setAge(personToUpdate.getAge());
-        if(personToUpdate.getProfession() != null) person.get().setProfession(personToUpdate.getProfession());
 
         return personMapper.toDTO(personDao.updatePerson(person.get()));
     }
