@@ -2,7 +2,6 @@ package com.example.demo.services;
 
 import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.PersonResponse;
-import com.example.demo.controllers.Profession.requests.ProfessionRequest;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
@@ -26,8 +25,6 @@ public class PeopleService {
     private PersonMapper personMapper;
     @Autowired
     private ProfessionDao professionDao;
-    @Autowired
-    private ProfessionsService professionService;
     @Autowired
     private ProfessionMapper professionMapper;
 

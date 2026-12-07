@@ -2,7 +2,6 @@ package com.example.demo.controllers.Profession;
 
 import com.example.demo.controllers.Profession.requests.ProfessionRequest;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
-import com.example.demo.entities.Profession;
 import com.example.demo.services.PeopleService;
 import com.example.demo.services.ProfessionsService;
 import org.springframework.beans.factory.annotation.Autowired;

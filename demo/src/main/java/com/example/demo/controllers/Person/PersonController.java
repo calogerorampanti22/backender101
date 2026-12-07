@@ -3,7 +3,6 @@ package com.example.demo.controllers.Person;
 
 import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.PersonResponse;
-import com.example.demo.entities.Person;
 import com.example.demo.services.PeopleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
