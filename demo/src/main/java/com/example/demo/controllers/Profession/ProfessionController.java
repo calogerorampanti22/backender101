@@ -1,4 +1,4 @@
-package com.example.demo.controllers;
+package com.example.demo.controllers.Profession;
 
 import com.example.demo.entities.Profession;
 import com.example.demo.services.PeopleService;
