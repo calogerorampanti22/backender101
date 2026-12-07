@@ -20,27 +20,43 @@ public class PersonController {
     private PeopleService peopleService;
 
     @PostMapping("/create")
-    public PersonResponse createPerson(@RequestBody PersonRequest request) {
-        return peopleService.addNewPerson(request);
+    public ResponseEntity<PersonResponse> createPerson(@RequestBody PersonRequest request) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(peopleService.addNewPerson(request));
     }
 
     @GetMapping("/readAll")
-    public List<PersonResponse> readAllPeople() {
-        return peopleService.getAllPeople();
+    public ResponseEntity<List<PersonResponse>> readAllPeople() {
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(peopleService.getAllPeople());
+
     }
 
     @PutMapping("/{id}/update")
-    public PersonResponse updatePerson(@PathVariable Long id, @RequestBody PersonRequest request) {
-        return peopleService.updatePerson(id, request);
+    public ResponseEntity<PersonResponse> updatePerson(@PathVariable Long id, @RequestBody PersonRequest request) {
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(peopleService.updatePerson(id, request));
     }
 
     @DeleteMapping("/{id}/delete")
-    public void deletePerson(@PathVariable Long id) {
+    public ResponseEntity<Void> deletePerson(@PathVariable Long id) {
+
         peopleService.deletePerson(id);
+
+        return ResponseEntity
+                .status(HttpStatus.NO_CONTENT)
+                .build();
     }
 
     @GetMapping
     public ResponseEntity<GetNamesByCharResponse> getNamesByChar(@RequestParam char initial) {
+
         if(peopleService.getNamesByChar(initial).output().isEmpty()) {
             return ResponseEntity
                     .status(HttpStatus.NO_CONTENT)
