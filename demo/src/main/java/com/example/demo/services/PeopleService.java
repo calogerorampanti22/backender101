@@ -40,7 +40,7 @@ public class PeopleService {
             // Controllo se il lavoro è presente nel database
             Optional<Profession> profession = professionDao.findByName(person.getProfession().getName());
             if(profession.isEmpty()) {
-                professionDao.createProfession(person.getProfession());
+                professionDao.createProfession(profession.get());
             }
             person.setProfession(profession.get());
         }
