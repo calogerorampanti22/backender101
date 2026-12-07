@@ -6,6 +6,8 @@ import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.services.PeopleService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,8 +40,16 @@ public class PersonController {
     }
 
     @GetMapping
-    public GetNamesByCharResponse getNamesByChar(@RequestParam char initial) {
-        return peopleService.getNamesByChar(initial);
+    public ResponseEntity<GetNamesByCharResponse> getNamesByChar(@RequestParam char initial) {
+        if(peopleService.getNamesByChar(initial).output().isEmpty()) {
+            return ResponseEntity
+                    .status(HttpStatus.NO_CONTENT)
+                    .build();
+        }
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(peopleService.getNamesByChar(initial));
     }
 }
 

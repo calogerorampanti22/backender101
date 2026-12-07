@@ -11,8 +11,10 @@ import com.example.demo.entities.Profession;
 import com.example.demo.mappers.PersonMapper;
 import com.example.demo.mappers.ProfessionMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,13 +106,13 @@ public class PeopleService {
         StringBuilder output = new StringBuilder();
 
         if(!isInputValid(initial)) {
-            return new GetNamesByCharResponse("Invalid input");
-        };
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid input");
+        }
 
         List<Person> people = personDao.findAllPeopleStartingWithIgnoreCase(String.valueOf(initial));
 
         if(people.isEmpty()) {
-            return new GetNamesByCharResponse("Resource not found");
+            return new GetNamesByCharResponse("");
         }
 
         for(Person person : people) {
