@@ -1,6 +1,7 @@
 package com.example.demo.services;
 
 import com.example.demo.controllers.Person.requests.PersonRequest;
+import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.daos.PersonDao;
@@ -97,5 +98,31 @@ public class PeopleService {
             professions.add(person.getProfession());
         }
         return professionMapper.toDto(professions);
+    }
+
+    public GetNamesByCharResponse getNamesByChar(char initial) {
+        StringBuilder output = new StringBuilder();
+
+        if(!isInputValid(initial)) {
+            return new GetNamesByCharResponse("Invalid input");
+        };
+
+        List<Person> people = personDao.findAllPeopleStartingWithIgnoreCase(String.valueOf(initial));
+
+        if(people.isEmpty()) {
+            return new GetNamesByCharResponse("Resource not found");
+        }
+
+        for(Person person : people) {
+            output.append(person.getFirstName()).append(", ");
+        }
+
+        output = new StringBuilder(output.substring(0, output.length() - 2));
+        return new GetNamesByCharResponse(output.toString());
+    }
+
+    private boolean isInputValid(char input) {
+        // Verifico che l'input non sia null, non sia una stringa vuota e che abbia lunghezza 1
+        return Character.isLetter(input);
     }
 }

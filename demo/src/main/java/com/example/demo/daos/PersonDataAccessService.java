@@ -53,4 +53,9 @@ public class PersonDataAccessService implements PersonDao {
     public List<Person> findPeopleByProfessionId(Long professionId) {
         return peopleRepository.findAllByProfessionId(professionId);
     }
+
+    @Override
+    public List<Person> findAllPeopleStartingWithIgnoreCase(String name) {
+        return peopleRepository.findByFirstNameStartingWithIgnoreCase(name);
+    }
 }

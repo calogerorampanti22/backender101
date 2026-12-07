@@ -2,6 +2,7 @@ package com.example.demo.controllers.Person;
 
 
 import com.example.demo.controllers.Person.requests.PersonRequest;
+import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.services.PeopleService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,11 @@ public class PersonController {
     @DeleteMapping("/{id}/delete")
     public void deletePerson(@PathVariable Long id) {
         peopleService.deletePerson(id);
+    }
+
+    @GetMapping
+    public GetNamesByCharResponse getNamesByChar(@RequestParam char initial) {
+        return peopleService.getNamesByChar(initial);
     }
 }
 

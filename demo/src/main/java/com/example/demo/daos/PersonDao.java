@@ -18,4 +18,5 @@ public interface PersonDao {
 
     List<Person> findPeopleByProfessionId(Long professionId);
 
+    List<Person> findAllPeopleStartingWithIgnoreCase(String name);
 }

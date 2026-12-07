@@ -11,4 +11,6 @@ public interface PeopleRepository extends JpaRepository<Person, Long> {
     List<Person> findAllByFirstNameAndLastName(String firstName, String lastName);
 
     List<Person> findAllByProfessionId(Long professionId);
+
+    List<Person> findByFirstNameStartingWithIgnoreCase(String name);
 }
