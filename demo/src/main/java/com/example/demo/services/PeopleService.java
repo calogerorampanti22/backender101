@@ -1,6 +1,6 @@
 package com.example.demo.services;
 
-import com.example.demo.controllers.Person.requests.CreatePersonRequest;
+import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
@@ -21,17 +21,16 @@ public class PeopleService {
     @Autowired
     private PersonMapper personMapper;
     @Autowired
-    private ProfessionDao professionDao;
+    private ProfessionsService professionService;
 
-    public PersonResponse addNewPerson(CreatePersonRequest request) {
+    public PersonResponse addNewPerson(PersonRequest request) {
+        // Converto da DTO a Entity
+        Person person = personMapper.toEntity(request);
 
-        // Controllo se esiste una professione con l'id passato nella request
-        Optional<Profession> profession = professionDao.findById(request.professionId());
-        if(profession.isEmpty()) {
-            return null;
+        // Controllo se è presente un lavoro nella request
+        if(person.getProfession() != null) { // Se è presente nella request
+            professionService.addNewProfession(person.getProfession()); // Questo metodo controlla internamente se il lavoro esiste già
         }
-         // Conversione da DTO a Entity
-        Person person = personMapper.toEntity(request, profession.get());
 
         return personMapper.toDTO(personDao.createPerson(person));
     }
@@ -40,18 +39,28 @@ public class PeopleService {
         return personMapper.toDTO(personDao.findAllPeople());
     }
 
-    public Person updatePerson(Person person) {
-        Optional<Person> personToUpdate = personDao.findPersonById(person.getId());
+    public PersonResponse updatePerson(Long id, PersonRequest request) {
 
-        if (personToUpdate.isEmpty()) {
+        // Controllo se la persona esiste nel database
+        Optional<Person> person = personDao.findPersonById(id);
+        if(person.isEmpty()) {
             return null;
         }
 
-        if(StringUtils.hasText(person.getFirstName())) personToUpdate.get().setFirstName(person.getFirstName());
-        if(StringUtils.hasText(person.getLastName())) personToUpdate.get().setLastName(person.getLastName());
-        if(person.getAge() != null) personToUpdate.get().setAge(person.getAge());
+        // Converto da DTO a Entity
+        Person personToUpdate = personMapper.toEntity(request);
 
-        return personDao.updatePerson(personToUpdate.get());
+        // Controllo se è presente un lavoro nella request
+        if(personToUpdate.getProfession() != null) { // Se è presente nella request
+            professionService.addNewProfession(personToUpdate.getProfession()); // Questo metodo controlla internamente se il lavoro esiste già
+        }
+
+        if(StringUtils.hasText(personToUpdate.getFirstName())) person.get().setFirstName(personToUpdate.getFirstName());
+        if(StringUtils.hasText(personToUpdate.getLastName())) person.get().setLastName(personToUpdate.getLastName());
+        if(personToUpdate.getAge() != null) person.get().setAge(personToUpdate.getAge());
+        if(personToUpdate.getProfession() != null) person.get().setProfession(personToUpdate.getProfession());
+
+        return personMapper.toDTO(personDao.updatePerson(person.get()));
     }
 
     public void deletePerson(Long personId) {

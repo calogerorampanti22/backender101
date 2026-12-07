@@ -1,7 +1,7 @@
 package com.example.demo.controllers.Person;
 
 
-import com.example.demo.controllers.Person.requests.CreatePersonRequest;
+import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.entities.Person;
 import com.example.demo.services.PeopleService;
@@ -18,7 +18,7 @@ public class PersonController {
     private PeopleService peopleService;
 
     @PostMapping("/create")
-    public PersonResponse createPerson(@RequestBody CreatePersonRequest request) {
+    public PersonResponse createPerson(@RequestBody PersonRequest request) {
         return peopleService.addNewPerson(request);
     }
 
@@ -27,12 +27,12 @@ public class PersonController {
         return peopleService.getAllPeople();
     }
 
-    @PutMapping("/update")
-    public Person updatePerson(@RequestBody Person person) {
-        return peopleService.updatePerson(person);
+    @PutMapping("/{id}/update")
+    public PersonResponse updatePerson(@PathVariable Long id, @RequestBody PersonRequest request) {
+        return peopleService.updatePerson(id, request);
     }
 
-    @DeleteMapping("{id}/delete")
+    @DeleteMapping("/{id}/delete")
     public void deletePerson(@PathVariable Long id) {
         peopleService.deletePerson(id);
     }
