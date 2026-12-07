@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface PeopleRepository extends JpaRepository<Person, Long> {
     Optional<Person> findByFirstNameAndLastName(String firstName, String lastName);
+    List<Person> findAllByFirstNameAndLastName(String firstName, String lastName);
 
     List<Person> findAllByProfessionId(Long professionId);
 }

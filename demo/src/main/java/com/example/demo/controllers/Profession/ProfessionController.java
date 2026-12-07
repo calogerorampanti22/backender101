@@ -1,5 +1,6 @@
 package com.example.demo.controllers.Profession;
 
+import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.entities.Profession;
 import com.example.demo.services.PeopleService;
 import com.example.demo.services.ProfessionsService;
@@ -38,7 +39,7 @@ public class ProfessionController {
     }
 
     @GetMapping("/profession")
-    public Profession getProfessionByPerson(@RequestParam String firstName, @RequestParam String lastName) {
+    public List<ProfessionResponse> getProfessionByPerson(@RequestParam String firstName, @RequestParam String lastName) {
         return peopleService.getProfessionByPersonFirstNameAndLastName(firstName, lastName);
     }
 }

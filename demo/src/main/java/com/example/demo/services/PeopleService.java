@@ -2,15 +2,18 @@ package com.example.demo.services;
 
 import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.PersonResponse;
+import com.example.demo.controllers.Profession.requests.ProfessionRequest;
+import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.daos.PersonDao;
-import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
 import com.example.demo.entities.Profession;
 import com.example.demo.mappers.PersonMapper;
+import com.example.demo.mappers.ProfessionMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,6 +25,8 @@ public class PeopleService {
     private PersonMapper personMapper;
     @Autowired
     private ProfessionsService professionService;
+    @Autowired
+    private ProfessionMapper professionMapper;
 
     public PersonResponse addNewPerson(PersonRequest request) {
         // Converto da DTO a Entity
@@ -71,9 +76,15 @@ public class PeopleService {
         personDao.deletePersonById(personId);
     }
 
-    public Profession getProfessionByPersonFirstNameAndLastName(String firstName, String lastName) {
-        Optional<Person> personToFind = personDao.findPersonByNames(firstName, lastName);
-        return personToFind.map(Person::getProfession).orElse(null);
-
+    public List<ProfessionResponse> getProfessionByPersonFirstNameAndLastName(String firstName, String lastName) {
+        List<Person> peopleToFind = personDao.findPeopleByNames(firstName, lastName);
+        if(peopleToFind.isEmpty()) {
+            return null;
+        }
+        List<Profession> professions = new ArrayList<>();
+        for(Person person : peopleToFind) {
+            professions.add(person.getProfession());
+        }
+        return professionMapper.toDto(professions);
     }
 }
