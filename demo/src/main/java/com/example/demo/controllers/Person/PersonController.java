@@ -5,6 +5,7 @@ import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.services.PeopleService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,7 @@ public class PersonController {
     private PeopleService peopleService;
 
     @PostMapping("/create")
-    public ResponseEntity<PersonResponse> createPerson(@RequestBody PersonRequest request) {
+    public ResponseEntity<PersonResponse> createPerson(@Valid @RequestBody PersonRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -37,7 +38,7 @@ public class PersonController {
     }
 
     @PutMapping("/{id}/update")
-    public ResponseEntity<PersonResponse> updatePerson(@PathVariable Long id, @RequestBody PersonRequest request) {
+    public ResponseEntity<PersonResponse> updatePerson(@PathVariable Long id, @Valid @RequestBody PersonRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
