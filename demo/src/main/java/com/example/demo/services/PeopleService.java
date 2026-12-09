@@ -4,6 +4,8 @@ import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
+import com.example.demo.controllers.exceptions.IllegalInitialException;
+import com.example.demo.controllers.exceptions.PersonNotFoundException;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
@@ -11,10 +13,8 @@ import com.example.demo.entities.Profession;
 import com.example.demo.mappers.PersonMapper;
 import com.example.demo.mappers.ProfessionMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +59,7 @@ public class PeopleService {
         // Controllo se la persona esiste nel database
         Optional<Person> person = personDao.findPersonById(id);
         if(person.isEmpty()) {
-            return null;
+            throw new PersonNotFoundException("La persona con id " + id + " non esiste");
         }
 
         // Converto da DTO a Entity
@@ -87,16 +87,15 @@ public class PeopleService {
 
     public void deletePerson(Long personId) {
     if(!personDao.existsPersonById(personId)) {
-        return;
+        throw new PersonNotFoundException("La persona con id " + personId + " non esiste");
     }
-
         personDao.deletePersonById(personId);
     }
 
     public List<ProfessionResponse> getProfessionByPersonFirstNameAndLastName(String firstName, String lastName) {
         List<Person> peopleToFind = personDao.findPeopleByNames(firstName, lastName);
         if(peopleToFind.isEmpty()) {
-            return null;
+            throw new PersonNotFoundException("La persona " + firstName + " " + lastName + " non esiste");
         }
         List<Profession> professions = new ArrayList<>();
         for(Person person : peopleToFind) {
@@ -109,7 +108,7 @@ public class PeopleService {
         StringBuilder output = new StringBuilder();
 
         if(!isInputValid(initial)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid input");
+            throw new IllegalInitialException("Invalid input");
         }
 
         List<Person> people = personDao.findAllPeopleStartingWithIgnoreCase(String.valueOf(initial));
