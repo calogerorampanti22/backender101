@@ -5,5 +5,9 @@ public class Main {
 
         System.out.println(car.getVehicleType());
         System.out.println(truck.getVehicleType());
+
+        Vehicle punto = new Punto();
+
+        System.out.println(punto.getVehicleType());
     }
 }
