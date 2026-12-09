@@ -8,6 +8,7 @@ import com.example.demo.services.PeopleService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,7 +41,7 @@ public class PersonController {
     }
 
     @PutMapping("/{id}/update")
-    public ResponseEntity<PersonResponse> updatePerson(@PathVariable Long id, @Valid @RequestBody PersonRequest request) {
+    public ResponseEntity<PersonResponse> updatePerson(@PathVariable @Positive(message = "Id must be positive") Long id, @Valid @RequestBody PersonRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -48,7 +49,7 @@ public class PersonController {
     }
 
     @DeleteMapping("/{id}/delete")
-    public ResponseEntity<Void> deletePerson(@PathVariable Long id) {
+    public ResponseEntity<Void> deletePerson(@PathVariable @Positive(message = "Id must be positive") Long id) {
 
         peopleService.deletePerson(id);
 

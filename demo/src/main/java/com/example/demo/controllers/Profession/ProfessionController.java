@@ -6,6 +6,7 @@ import com.example.demo.services.PeopleService;
 import com.example.demo.services.ProfessionsService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -39,7 +40,7 @@ public class ProfessionController {
     }
 
     @PutMapping("/{id}/update")
-    public ResponseEntity<ProfessionResponse> updateProfession(@PathVariable Long id, @Valid @RequestBody ProfessionRequest request) {
+    public ResponseEntity<ProfessionResponse> updateProfession(@PathVariable @Positive(message = "Id must be positive") Long id, @Valid @RequestBody ProfessionRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -47,7 +48,7 @@ public class ProfessionController {
     }
 
     @DeleteMapping("/{id}/delete")
-    public ResponseEntity<Void> deleteProfession(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteProfession(@PathVariable @Positive(message = "Id must be positive") Long id) {
 
         professionsService.deleteProfession(id);
 
