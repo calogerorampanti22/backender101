@@ -4,6 +4,8 @@ import com.example.demo.controllers.Profession.requests.ProfessionRequest;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
 import com.example.demo.services.PeopleService;
 import com.example.demo.services.ProfessionsService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +23,7 @@ public class ProfessionController {
     private PeopleService peopleService;
 
     @PostMapping("/create")
-    public ResponseEntity<ProfessionResponse> createProfession(@RequestBody ProfessionRequest request) {
+    public ResponseEntity<ProfessionResponse> createProfession(@Valid @RequestBody ProfessionRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -37,7 +39,7 @@ public class ProfessionController {
     }
 
     @PutMapping("/{id}/update")
-    public ResponseEntity<ProfessionResponse> updateProfession(@PathVariable Long id, @RequestBody ProfessionRequest request) {
+    public ResponseEntity<ProfessionResponse> updateProfession(@PathVariable Long id, @Valid @RequestBody ProfessionRequest request) {
 
         return ResponseEntity
                 .status(HttpStatus.OK)
@@ -55,7 +57,8 @@ public class ProfessionController {
     }
 
     @GetMapping("/profession")
-    public ResponseEntity<List<ProfessionResponse>> getProfessionByPerson(@RequestParam String firstName, @RequestParam String lastName) {
+    public ResponseEntity<List<ProfessionResponse>> getProfessionByPerson(@NotBlank(message = "First name must contain at least 1 character") @RequestParam String firstName,
+                                                                          @NotBlank(message = "Last name must contain at least 1 character") @RequestParam String lastName) {
 
         return ResponseEntity
                 .status(HttpStatus.OK)

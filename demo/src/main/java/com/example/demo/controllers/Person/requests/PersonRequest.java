@@ -11,7 +11,7 @@ public record PersonRequest(
         @NotBlank(message = "Last name cannot be empty")
         String lastName,
 
-        @Min(value = 0, message = "L'età deve essere positiva")
+        @Min(value = 0, message = "Age must be positive")
         Integer age,
 
         ProfessionRequest profession

@@ -6,6 +6,8 @@ import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.services.PeopleService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -56,7 +58,10 @@ public class PersonController {
     }
 
     @GetMapping
-    public ResponseEntity<GetNamesByCharResponse> getNamesByChar(@RequestParam char initial) {
+    public ResponseEntity<GetNamesByCharResponse> getNamesByChar(@RequestParam
+                                                                 @NotBlank(message = "Initial must not be empty")
+                                                                 @Pattern(regexp = "^[a-zA-Z]$", message = "Initial must be a single letter")
+                                                                 String initial) {
 
         if(peopleService.getNamesByChar(initial).output().isEmpty()) {
             return ResponseEntity
