@@ -4,8 +4,8 @@ import com.example.demo.controllers.Person.requests.PersonRequest;
 import com.example.demo.controllers.Person.responses.GetNamesByCharResponse;
 import com.example.demo.controllers.Person.responses.PersonResponse;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
-import com.example.demo.controllers.exceptions.IllegalInitialException;
 import com.example.demo.controllers.exceptions.PersonNotFoundException;
+import com.example.demo.controllers.exceptions.ProfessionNotFoundException;
 import com.example.demo.daos.PersonDao;
 import com.example.demo.daos.ProfessionDao;
 import com.example.demo.entities.Person;
@@ -16,9 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class PeopleService {
@@ -35,16 +33,10 @@ public class PeopleService {
         // Converto da DTO a Entity
         Person person = personMapper.toEntity(request);
 
-        // Controllo se è presente un lavoro nella request
-        if(person.getProfession() != null) { // Se è presente nella request
-            // Controllo se il lavoro è presente nel database
-            Optional<Profession> profession = professionDao.findByName(person.getProfession().getName());
-            if(profession.isEmpty()) { // Se non è presente lo aggiungo
-                Profession created = professionDao.createProfession(person.getProfession());
-                person.setProfession(created);
-            } else {
-                person.setProfession(profession.get());
-            }
+        // Controllo se esiste nel database una profession con l'id contenuto nella request
+        Optional<Profession> personProfession = professionDao.findById(person.getProfessionId());
+        if (personProfession.isEmpty()) {
+            throw new ProfessionNotFoundException("The profession with id " +  person.getProfessionId() + " was not found");
         }
 
         return personMapper.toDTO(personDao.createPerson(person));
@@ -65,22 +57,15 @@ public class PeopleService {
         // Converto da DTO a Entity
         Person personToUpdate = personMapper.toEntity(request);
 
-        // Controllo se è presente un lavoro nella request
-        if(personToUpdate.getProfession() != null) { // Se è presente nella request
-            // Controllo se il lavoro è presente nel database
-            Optional<Profession> profession = professionDao.findByName(personToUpdate.getProfession().getName());
-            if(profession.isEmpty()) { // Se non è presente, lo creo
-                Profession created = professionDao.createProfession(personToUpdate.getProfession());
-                person.get().setProfession(created);
-            } else {
-                person.get().setProfession(profession.get());
-            }
+        Optional<Profession> personProfession = professionDao.findById(personToUpdate.getProfessionId());
+        if (personProfession.isEmpty()) {
+            throw new ProfessionNotFoundException("The profession with id " +  personToUpdate.getProfessionId() + " was not found");
         }
 
         if(StringUtils.hasText(personToUpdate.getFirstName())) person.get().setFirstName(personToUpdate.getFirstName());
         if(StringUtils.hasText(personToUpdate.getLastName())) person.get().setLastName(personToUpdate.getLastName());
         if(personToUpdate.getAge() != null) person.get().setAge(personToUpdate.getAge());
-
+        if(personToUpdate.getProfessionId() != null) person.get().setProfessionId(personToUpdate.getProfessionId());
 
         return personMapper.toDTO(personDao.updatePerson(person.get()));
     }
@@ -97,10 +82,14 @@ public class PeopleService {
         if(peopleToFind.isEmpty()) {
             throw new PersonNotFoundException("La persona " + firstName + " " + lastName + " non esiste");
         }
-        List<Profession> professions = new ArrayList<>();
-        for(Person person : peopleToFind) {
-            professions.add(person.getProfession());
-        }
+
+        List<Profession> professions = peopleToFind.stream()
+                .map(Person::getProfessionId) // Trasformo lo stream da stream di Person a stream di Long
+                .filter(Objects::nonNull) // Filtro gli elementi non nulli
+                .map(professionId -> professionDao.findById(professionId)) // Trasformo i professionId della tabella people in profession
+                .flatMap(Optional::stream) // Rimuovo eventuali oggetti optional empty
+                .toList(); // Conservo nella lista
+
         return professionMapper.toDto(professions);
     }
 

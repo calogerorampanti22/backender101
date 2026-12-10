@@ -2,7 +2,6 @@ package com.example.demo.services;
 
 import com.example.demo.controllers.Profession.requests.ProfessionRequest;
 import com.example.demo.controllers.Profession.responses.ProfessionResponse;
-import com.example.demo.controllers.exceptions.IllegalProfessionException;
 import com.example.demo.controllers.exceptions.ProfessionAlreadyExistsException;
 import com.example.demo.controllers.exceptions.ProfessionNotFoundException;
 import com.example.demo.daos.PersonDao;
@@ -31,12 +30,8 @@ public class ProfessionsService {
         // Converto in Entity
         Profession professionToAdd = professionMapper.toEntity(request);
 
-        if(!StringUtils.hasText(professionToAdd.getName())) {
-            throw new IllegalProfessionException("La professione deve avere un nome");
-        }
-
         // Controllo se esiste già una professione con lo stesso nome
-        if(professionDao.existsByName(professionToAdd.getName())) {
+        if (professionDao.existsByName(professionToAdd.getName())) {
             throw new ProfessionAlreadyExistsException("La professione " + professionToAdd.getName() + " esiste già");
         }
 
@@ -51,14 +46,14 @@ public class ProfessionsService {
 
         // Verifico se esiste una professione con quell'id
         Optional<Profession> profession = professionDao.findById(id);
-        if(profession.isEmpty()) {
+        if (profession.isEmpty()) {
             throw new ProfessionNotFoundException("La professione con id " + id + " non esiste");
         }
 
         // Converto in Entity
         Profession professionToUpdate = professionMapper.toEntity(request);
 
-        if(StringUtils.hasText(professionToUpdate.getName())) {
+        if (StringUtils.hasText(professionToUpdate.getName())) {
             profession.get().setName(professionToUpdate.getName());
         }
 
@@ -67,16 +62,12 @@ public class ProfessionsService {
 
     public void deleteProfession(Long professionId) {
         // Controllo se la professione non esiste
-        if(professionDao.findById(professionId).isEmpty()) {
+        if (professionDao.findById(professionId).isEmpty()) {
             throw new ProfessionNotFoundException("La professione con id " + professionId + " non esiste");
         }
 
-        // Lista di persone che svolgono la professione da eliminare
-        List<Person> people = personDao.findPeopleByProfessionId(professionId);
-        // Setto a null la professione di quelle persone
-        for(Person person : people) {
-            person.setProfession(null);
-        }
+        List<Person> peopleToBeFired = personDao.findPeopleByProfessionId(professionId);
+        peopleToBeFired.forEach(person -> person.setProfessionId(null));
 
         professionDao.deleteProfessionById(professionId);
     }

@@ -15,7 +15,5 @@ public class Person {
     private String lastName;
     private Integer age;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "profession_id")
-    private Profession profession;
+    private Long professionId;
 }
