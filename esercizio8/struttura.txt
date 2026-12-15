@@ -1,0 +1,54 @@
+backender101.esercizio8.contocorrente
+├── controllers
+│   ├── customer
+│   │    ├── CustomerController.java                # Rest Controller per le API createNewCustomer e getCustomerInfo
+│   │    ├── requests
+│   │    │   └── CreateNewCustomerRequest.java      # DTO Request per la creazione di un nuovo cliente
+│   │    └── responses
+│   │        ├── CreateNewCustomerResponse.java     # DTO Response per la creazione di un nuovo cliente
+│   │        └── GetCustomerInfoResponse.java       # DTO Response per la restituzione delle informazioni di un cliente
+│   ├── account
+│   │   ├── AccountController.java                  # Rest Controller per le API getAccountBalance, getLastFiveTransactions, deposit e withdraw
+│   │   ├── requests
+|   |   |   ├── DepositRequest.java                 # DTO Request per l'operazione di deposito
+|   |   |   └── WithdrawRequest.java                # DTO Request per l'operazione di prelievo
+|   |   └── responses
+│   │       ├── GetAccountBalanceResponse.java      # DTO Response per la restituzione del saldo del conto
+|   |       ├── LastFiveTransactionsResponse.java   # DTO Response per la restituzione delle ultime 5 transazioni
+|   |       ├── DepositResponse.java                # DTO Response per l'operazione di deposito
+|   |       └── WithdrawResponse.java               # DTO Response per l'operazione di prelievo
+│   └── exceptions
+│       ├── GlobalExceptionHandler.java             # Gestore globale delle eccezioni
+│       ├── ECCEZIONI DA DEFINIRE...
+|   
+├── entities
+│   ├── Customer.java                               # Entità che rappresenta i clienti
+│   ├── Account.java                                # Entità che rappresenta i conti corrente
+│   ├── Transaction.java                            # Entità che rappresenta i movimenti
+│   └── TransactionType.java                        # Enumerazione che definisce il tipo di movimento (IN, OUT)
+├── daos
+│   ├── CustomerDao.java                            # Interfaccia Data Access Object che definisce le operazioni di accesso al database per l'entità customer
+│   ├── CustomerDataAccessService.java              # Classe che implementa i metodi di CustomerDao.java
+│   ├── AccountDao.java                             # Interfaccia Data Access Object che definisce le operazioni di accesso al database per l'entità account
+│   ├── AccountDataAccessService.java               # Classe che implementa i metodi di AccountDao.java
+│   ├── TransactionDao.java                         # Interfaccia Data Access Object che definisce le operazioni di accesso al database per l'entità transaction
+│   └── TransactionDataAccessService.java           # Classe che implementa i metodi di TransactionDao.java
+├── repositories
+│   ├── CustomerRepository.java                     # JPA Repository per l'accesso alla tabella customers nel database
+│   ├── AccountRepository.java                      # JPA Repository per l'accesso alla tabella accounts nel database
+│   └── TransactionRepository.java                  # JPA Repository per l'accesso alla tabella transactions nel database
+├── services
+│   ├── CustomerService.java                        # Service che contiene la business logic per le operazioni che riguardano i clienti
+│   ├── AccountService.java                         # Service che contiene la business logic per le operazioni che riguardano gli account
+│   └── TransactionService.java                     # Service che contiene la business logic per le operazioni che riguardano le transazioni
+├── mappers
+    ├── CustomerMapper.java                         # Mapper che converte l'entità customer nei dto
+    ├── AccountMapper.java                          # Mapper che converte l'entità account nei dto
+    └── TransactionMapper.java                      # Mapper che converte l'entità transaction nei dto
+
+
+
+
+└──
+│
+├──
