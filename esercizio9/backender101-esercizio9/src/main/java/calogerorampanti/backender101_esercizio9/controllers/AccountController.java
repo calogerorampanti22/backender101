@@ -27,7 +27,7 @@ public class AccountController {
                 .body(accountService.createNewAccount(request));
     }
 
-    @GetMapping("/{customerId}")
+    @GetMapping("/{accountId}")
     public ResponseEntity<GetAccountBalanceResponse> getAccountBalance(@Valid @PathVariable UUID accountId) {
 
         return ResponseEntity
