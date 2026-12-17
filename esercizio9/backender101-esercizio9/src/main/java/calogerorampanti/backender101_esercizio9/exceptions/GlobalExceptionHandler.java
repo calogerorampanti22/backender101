@@ -26,6 +26,15 @@ public class GlobalExceptionHandler {
                 .body(e.getMessage());
     }
 
+    @ExceptionHandler(AccountBalanceTooHighException.class)
+    public ResponseEntity<String> handleUnprocessableEntityExceptions(RuntimeException e) {
+        return ResponseEntity
+                .status(HttpStatus.UNPROCESSABLE_CONTENT)
+                .body(e.getMessage());
+    }
+
+
+
     // Exception handler per la validazione dei PathVariable UUID
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<String> handleTypeMismatch(MethodArgumentTypeMismatchException e) {
