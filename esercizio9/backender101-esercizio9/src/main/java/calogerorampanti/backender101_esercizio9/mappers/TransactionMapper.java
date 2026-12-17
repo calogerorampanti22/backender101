@@ -1,5 +1,6 @@
 package calogerorampanti.backender101_esercizio9.mappers;
 
+import calogerorampanti.backender101_esercizio9.dtos.response.account.DepositResponse;
 import calogerorampanti.backender101_esercizio9.dtos.response.account.LastFiveTransactionResponse;
 import calogerorampanti.backender101_esercizio9.dtos.response.account.TransactionResponse;
 import calogerorampanti.backender101_esercizio9.entities.Account;
@@ -18,4 +19,8 @@ public interface TransactionMapper {
     // LastFiveTransactionResponse
     @Mapping(source = "account.iban", target = "accountIban")
     LastFiveTransactionResponse toLastFiveTransactionResponse(List<Transaction> transactionResponses, Account account);
+
+    // DepositResponse
+    @Mapping(source = "account.accountId", target = "accountId")
+    DepositResponse toDepositResponse(Transaction transaction, Account account);
 }
