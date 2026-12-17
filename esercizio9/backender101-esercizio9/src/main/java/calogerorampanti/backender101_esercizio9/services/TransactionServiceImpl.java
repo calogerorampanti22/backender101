@@ -4,7 +4,6 @@ import calogerorampanti.backender101_esercizio9.dtos.requests.account.DepositReq
 import calogerorampanti.backender101_esercizio9.dtos.requests.account.WithdrawRequest;
 import calogerorampanti.backender101_esercizio9.dtos.response.account.DepositResponse;
 import calogerorampanti.backender101_esercizio9.dtos.response.account.LastFiveTransactionResponse;
-import calogerorampanti.backender101_esercizio9.dtos.response.account.TransactionResponse;
 import calogerorampanti.backender101_esercizio9.dtos.response.account.WithdrawResponse;
 import calogerorampanti.backender101_esercizio9.entities.Account;
 import calogerorampanti.backender101_esercizio9.entities.Transaction;
