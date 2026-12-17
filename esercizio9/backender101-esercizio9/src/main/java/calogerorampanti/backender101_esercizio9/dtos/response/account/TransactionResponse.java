@@ -6,7 +6,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record TransactionResponse(
-        String accountIban,
         BigDecimal amount,
         TransactionType transactionType,
         BigDecimal balanceBeforeTransaction,
