@@ -8,6 +8,8 @@ import calogerorampanti.backender101_esercizio9.dtos.response.account.Transactio
 import calogerorampanti.backender101_esercizio9.dtos.response.account.WithdrawResponse;
 import calogerorampanti.backender101_esercizio9.entities.Account;
 import calogerorampanti.backender101_esercizio9.entities.Transaction;
+import calogerorampanti.backender101_esercizio9.entities.TransactionType;
+import calogerorampanti.backender101_esercizio9.exceptions.AccountBalanceTooHighException;
 import calogerorampanti.backender101_esercizio9.exceptions.AccountNotFoundException;
 import calogerorampanti.backender101_esercizio9.mappers.TransactionMapper;
 import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
@@ -15,6 +17,8 @@ import calogerorampanti.backender101_esercizio9.repositories.TransactionsReposit
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,7 +53,39 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     public DepositResponse performDeposit(DepositRequest request) {
-        return null;
+
+        // Controllo se esiste nel database un account con l'accountId passato nella request
+        Optional<Account> accountToDeposit = accountsRepository.findById(request.accountId());
+        if(accountToDeposit.isEmpty()) {
+            throw new AccountNotFoundException("Account with id " + request.accountId() + " not found");
+        }
+
+        // Mi assicuro che il valore del deposito sommato al balance dell'account non superi la soglia massima
+        if(accountToDeposit.get().getBalance().add(request.amount()).compareTo(new BigDecimal("999999999999999.9999")) > 0) {
+            throw new AccountBalanceTooHighException("Is not possible perform this deposit");
+        }
+
+        // Creo la transazione
+        Transaction transactionToPerform = new Transaction();
+        transactionToPerform.setAccountId(request.accountId());
+        transactionToPerform.setAmount(request.amount());
+        transactionToPerform.setBalanceBeforeTransaction(accountToDeposit.get().getBalance());
+
+        // Sommo la transazione al balance dell'account e aggiorno il record sul database
+        accountToDeposit.get().setBalance(accountToDeposit.get().getBalance().add(request.amount()));
+        accountsRepository.save(accountToDeposit.get());
+
+        // Imposto i campi rimanenti
+        transactionToPerform.setBalanceAfterTransaction(accountToDeposit.get().getBalance());
+        transactionToPerform.setTransactionType(TransactionType.DEPOSIT);
+        transactionToPerform.setPerformedAt(LocalDateTime.now());
+
+        // Salvo la transazione sul database
+        transactionsRepository.save(transactionToPerform);
+
+        // Restituisco il DTO response
+        return transactionMapper.toDepositResponse(transactionToPerform, accountToDeposit.get());
+
     }
 
     @Override
