@@ -25,6 +25,12 @@ public class Transaction {
     @Column(nullable = false, precision = 19, scale = 4)
     private BigDecimal amount;
 
+    @Column(nullable = false, precision = 19, scale = 4)
+    private BigDecimal balanceBeforeTransaction;
+
+    @Column(nullable = false, precision = 19, scale = 4)
+    private BigDecimal balanceAfterTransaction;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private TransactionType type;
