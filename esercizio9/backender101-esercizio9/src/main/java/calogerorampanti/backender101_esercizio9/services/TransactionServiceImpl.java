@@ -9,10 +9,13 @@ import calogerorampanti.backender101_esercizio9.entities.Account;
 import calogerorampanti.backender101_esercizio9.entities.Transaction;
 import calogerorampanti.backender101_esercizio9.entities.TransactionType;
 import calogerorampanti.backender101_esercizio9.exceptions.AccountBalanceTooHighException;
+import calogerorampanti.backender101_esercizio9.exceptions.AccountBalanceTooLowException;
 import calogerorampanti.backender101_esercizio9.exceptions.AccountNotFoundException;
+import calogerorampanti.backender101_esercizio9.exceptions.TransactionsNotFoundException;
 import calogerorampanti.backender101_esercizio9.mappers.TransactionMapper;
 import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
 import calogerorampanti.backender101_esercizio9.repositories.TransactionsRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -24,6 +27,8 @@ import java.util.UUID;
 
 @Service
 public class TransactionServiceImpl implements TransactionService {
+
+    private final BigDecimal MAX_POSSIBLE_BALANCE = new BigDecimal("999999999999999.9999");
 
     @Autowired
     private TransactionsRepository transactionsRepository;
@@ -47,10 +52,15 @@ public class TransactionServiceImpl implements TransactionService {
         // Recupero le ultime 5 transazioni di quell'account
         List<Transaction> lastFiveTransactions = transactionsRepository.findTop5ByAccountIdOrderByPerformedAtDesc(accountId);
 
+        if(lastFiveTransactions.isEmpty()) {
+            throw new TransactionsNotFoundException("Transaction not founded for accountId " + accountId);
+        }
+
         return transactionMapper.toLastFiveTransactionResponse(lastFiveTransactions, account.get());
     }
 
     @Override
+    @Transactional
     public DepositResponse performDeposit(DepositRequest request) {
 
         // Controllo se esiste nel database un account con l'accountId passato nella request
@@ -60,8 +70,8 @@ public class TransactionServiceImpl implements TransactionService {
         }
 
         // Mi assicuro che il valore del deposito sommato al balance dell'account non superi la soglia massima
-        if(accountToDeposit.get().getBalance().add(request.amount()).compareTo(new BigDecimal("999999999999999.9999")) > 0) {
-            throw new AccountBalanceTooHighException("Is not possible perform this deposit");
+        if(accountToDeposit.get().getBalance().add(request.amount()).compareTo(MAX_POSSIBLE_BALANCE) > 0) {
+            throw new AccountBalanceTooHighException("Is not possible perform this deposit. Balance is too high");
         }
 
         // Creo la transazione
@@ -88,7 +98,39 @@ public class TransactionServiceImpl implements TransactionService {
     }
 
     @Override
+    @Transactional
     public WithdrawResponse performWithdraw(WithdrawRequest request) {
-        return null;
+
+        // Controllo se esiste nel database un account con l'accountId passato nella request
+        Optional<Account> accountToWithdraw = accountsRepository.findById(request.accountId());
+        if(accountToWithdraw.isEmpty()) {
+            throw new AccountNotFoundException("Account with id " + request.accountId() + " not found");
+        }
+
+        // Mi assicuro che il valore del prelievo sottratto al balance dell'account non sia minore di 0
+        if(accountToWithdraw.get().getBalance().subtract(request.amount()).compareTo(BigDecimal.ZERO) < 0) {
+            throw new AccountBalanceTooLowException("Is not possible perform this deposit. Insufficient funds");
+        }
+
+        // Creo la transazione
+        Transaction transactionToPerform = new Transaction();
+        transactionToPerform.setAccountId(request.accountId());
+        transactionToPerform.setAmount(request.amount());
+        transactionToPerform.setBalanceBeforeTransaction(accountToWithdraw.get().getBalance());
+
+        // Sottraggo l'importo della transazione al balance dell'account e aggiorno il record sul database
+        accountToWithdraw.get().setBalance(accountToWithdraw.get().getBalance().subtract(request.amount()));
+        accountsRepository.save(accountToWithdraw.get());
+
+        // Imposto i campi rimanenti
+        transactionToPerform.setBalanceAfterTransaction(accountToWithdraw.get().getBalance());
+        transactionToPerform.setTransactionType(TransactionType.WITHDRAW);
+        transactionToPerform.setPerformedAt(LocalDateTime.now());
+
+        // Salvo la transazione sul database
+        transactionsRepository.save(transactionToPerform);
+
+        // Restituisco il DTO response
+        return transactionMapper.toWithdrawResponse(transactionToPerform, accountToWithdraw.get());
     }
 }
