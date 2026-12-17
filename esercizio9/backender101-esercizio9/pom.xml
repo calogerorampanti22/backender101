@@ -79,7 +79,7 @@
 			<artifactId>iban4j</artifactId>
 			<version>3.2.14-RELEASE</version>
 		</dependency>
-		
+
 	</dependencies>
 
 	<build>
