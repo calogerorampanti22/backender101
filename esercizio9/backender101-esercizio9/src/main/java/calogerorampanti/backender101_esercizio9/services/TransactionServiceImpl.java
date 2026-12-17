@@ -75,19 +75,21 @@ public class TransactionServiceImpl implements TransactionService {
         }
 
         // Creo la transazione
-        Transaction transactionToPerform = new Transaction();
-        transactionToPerform.setAccountId(request.accountId());
-        transactionToPerform.setAmount(request.amount());
-        transactionToPerform.setBalanceBeforeTransaction(accountToDeposit.get().getBalance());
+        var transactionToPerformBuilder = Transaction.builder()
+                .accountId(request.accountId())
+                .amount(request.amount())
+                .balanceBeforeTransaction(accountToDeposit.get().getBalance());
 
         // Sommo la transazione al balance dell'account e aggiorno il record sul database
         accountToDeposit.get().setBalance(accountToDeposit.get().getBalance().add(request.amount()));
         accountsRepository.save(accountToDeposit.get());
 
         // Imposto i campi rimanenti
-        transactionToPerform.setBalanceAfterTransaction(accountToDeposit.get().getBalance());
-        transactionToPerform.setTransactionType(TransactionType.DEPOSIT);
-        transactionToPerform.setPerformedAt(LocalDateTime.now());
+        Transaction transactionToPerform = transactionToPerformBuilder
+                .balanceAfterTransaction(accountToDeposit.get().getBalance())
+                .transactionType(TransactionType.DEPOSIT)
+                .performedAt(LocalDateTime.now())
+                .build();
 
         // Salvo la transazione sul database
         transactionsRepository.save(transactionToPerform);
@@ -113,19 +115,21 @@ public class TransactionServiceImpl implements TransactionService {
         }
 
         // Creo la transazione
-        Transaction transactionToPerform = new Transaction();
-        transactionToPerform.setAccountId(request.accountId());
-        transactionToPerform.setAmount(request.amount());
-        transactionToPerform.setBalanceBeforeTransaction(accountToWithdraw.get().getBalance());
+        var transactionToPerformBuilder = Transaction.builder()
+                .accountId(request.accountId())
+                .amount(request.amount())
+                .balanceBeforeTransaction(accountToWithdraw.get().getBalance());
 
         // Sottraggo l'importo della transazione al balance dell'account e aggiorno il record sul database
         accountToWithdraw.get().setBalance(accountToWithdraw.get().getBalance().subtract(request.amount()));
         accountsRepository.save(accountToWithdraw.get());
 
         // Imposto i campi rimanenti
-        transactionToPerform.setBalanceAfterTransaction(accountToWithdraw.get().getBalance());
-        transactionToPerform.setTransactionType(TransactionType.WITHDRAW);
-        transactionToPerform.setPerformedAt(LocalDateTime.now());
+        Transaction transactionToPerform = transactionToPerformBuilder
+                .balanceAfterTransaction(accountToWithdraw.get().getBalance())
+                .transactionType(TransactionType.WITHDRAW)
+                .performedAt(LocalDateTime.now())
+                .build();
 
         // Salvo la transazione sul database
         transactionsRepository.save(transactionToPerform);
