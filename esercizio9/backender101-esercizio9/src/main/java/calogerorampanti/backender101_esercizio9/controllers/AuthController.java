@@ -1,0 +1,39 @@
+package calogerorampanti.backender101_esercizio9.controllers;
+
+import calogerorampanti.backender101_esercizio9.dtos.requests.auth.LoginRequest;
+import calogerorampanti.backender101_esercizio9.dtos.requests.auth.RegisterRequest;
+import calogerorampanti.backender101_esercizio9.dtos.response.auth.LoginResponse;
+import calogerorampanti.backender101_esercizio9.dtos.response.auth.RegisterResponse;
+import calogerorampanti.backender101_esercizio9.services.AuthService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+public class AuthController {
+
+    @Autowired
+    private AuthService authService;
+
+    @PostMapping("/register")
+    public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(authService.register(request));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
+
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(authService.login(request));
+    }
+}

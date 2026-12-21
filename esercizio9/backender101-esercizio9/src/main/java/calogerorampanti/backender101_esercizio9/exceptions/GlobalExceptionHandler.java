@@ -19,7 +19,7 @@ public class GlobalExceptionHandler {
                 .body(e.getMessage());
     }
 
-    @ExceptionHandler(CustomerAlreadyExistsException.class)
+    @ExceptionHandler({CustomerAlreadyExistsException.class, UsernameAlreadyExistsException.class})
     public ResponseEntity<String> handleConflictExceptions(RuntimeException e) {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)

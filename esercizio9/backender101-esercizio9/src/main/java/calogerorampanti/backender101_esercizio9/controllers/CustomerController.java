@@ -1,7 +1,5 @@
 package calogerorampanti.backender101_esercizio9.controllers;
 
-import calogerorampanti.backender101_esercizio9.dtos.requests.customer.CreateNewCustomerRequest;
-import calogerorampanti.backender101_esercizio9.dtos.response.customer.CreateNewCustomerResponse;
 import calogerorampanti.backender101_esercizio9.dtos.response.customer.GetCustomerInfoResponse;
 import calogerorampanti.backender101_esercizio9.services.CustomerService;
 import jakarta.validation.Valid;
@@ -24,13 +22,5 @@ public class CustomerController {
         return ResponseEntity
                 .status(HttpStatus.OK)
                 .body(customerService.getCustomer(customerId));
-    }
-
-    @PostMapping("/create")
-    public ResponseEntity<CreateNewCustomerResponse> createNewCustomer(@Valid @RequestBody CreateNewCustomerRequest request) {
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(customerService.createNewCustomer(request));
     }
 }
