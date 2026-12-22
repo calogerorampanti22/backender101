@@ -1,6 +1,5 @@
 package calogerorampanti.backender101_esercizio9.controllers;
 
-import calogerorampanti.backender101_esercizio9.dtos.requests.account.CreateNewAccountRequest;
 import calogerorampanti.backender101_esercizio9.dtos.requests.account.CreateNewAccountResponse;
 import calogerorampanti.backender101_esercizio9.dtos.requests.account.DepositRequest;
 import calogerorampanti.backender101_esercizio9.dtos.requests.account.WithdrawRequest;
@@ -14,6 +13,8 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -29,42 +30,52 @@ public class AccountController {
     private TransactionService transactionService;
 
     @PostMapping("/create")
-    public ResponseEntity<CreateNewAccountResponse> createNewAccount(@Valid @RequestBody CreateNewAccountRequest request) {
+    public ResponseEntity<CreateNewAccountResponse> createNewAccount(@AuthenticationPrincipal Jwt jwt) {
+
+        UUID customerId = UUID.fromString(jwt.getClaimAsString("customerId"));
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(accountService.createNewAccount(request));
+                .body(accountService.createNewAccount(customerId));
     }
 
     @GetMapping("/{accountId}")
-    public ResponseEntity<GetAccountBalanceResponse> getAccountBalance(@Valid @PathVariable UUID accountId) {
+    public ResponseEntity<GetAccountBalanceResponse> getAccountBalance(@Valid @PathVariable UUID accountId, @AuthenticationPrincipal Jwt jwt) {
+
+        UUID customerId = UUID.fromString(jwt.getClaimAsString("customerId"));
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(accountService.getAccountBalance(accountId));
+                .body(accountService.getAccountBalance(accountId, customerId));
     }
 
     @GetMapping("/{accountId}/lastFiveTransactions")
-    public ResponseEntity<LastFiveTransactionResponse> getLastFiveTransactions(@Valid @PathVariable UUID accountId) {
+    public ResponseEntity<LastFiveTransactionResponse> getLastFiveTransactions(@Valid @PathVariable UUID accountId, @AuthenticationPrincipal Jwt jwt) {
+
+        UUID customerId = UUID.fromString(jwt.getClaimAsString("customerId"));
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(transactionService.getLastFiveTransactions(accountId));
+                .body(transactionService.getLastFiveTransactions(accountId, customerId));
     }
 
     @PostMapping("/deposit")
-    public ResponseEntity<DepositResponse> deposit(@Valid @RequestBody DepositRequest request) {
+    public ResponseEntity<DepositResponse> deposit(@Valid @RequestBody DepositRequest request,  @AuthenticationPrincipal Jwt jwt) {
+
+        UUID customerId = UUID.fromString(jwt.getClaimAsString("customerId"));
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(transactionService.performDeposit(request));
+                .body(transactionService.performDeposit(request, customerId));
     }
 
     @PostMapping("/withdraw")
-    public ResponseEntity<WithdrawResponse> withdraw(@Valid @RequestBody WithdrawRequest request) {
+    public ResponseEntity<WithdrawResponse> withdraw(@Valid @RequestBody WithdrawRequest request, @AuthenticationPrincipal Jwt jwt) {
+
+        UUID customerId = UUID.fromString(jwt.getClaimAsString("customerId"));
 
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(transactionService.performWithdraw(request));
+                .body(transactionService.performWithdraw(request, customerId));
     }
 }

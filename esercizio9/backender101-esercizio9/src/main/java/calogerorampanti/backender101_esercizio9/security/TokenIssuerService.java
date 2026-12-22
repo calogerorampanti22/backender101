@@ -1,5 +1,6 @@
 package calogerorampanti.backender101_esercizio9.security;
 
+import calogerorampanti.backender101_esercizio9.entities.User;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -29,11 +30,14 @@ public class TokenIssuerService {
                 .reduce((a, b) -> a + " " + b)
                 .orElse("");
 
+        User user = (User) authentication.getPrincipal();
+
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(authentication.getName())
                 .issuedAt(now)
                 .expiresAt(now.plus(1, ChronoUnit.HOURS))
                 .claim("scope", scopes)
+                .claim("customerId", user.getCustomerId().toString())
                 .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();

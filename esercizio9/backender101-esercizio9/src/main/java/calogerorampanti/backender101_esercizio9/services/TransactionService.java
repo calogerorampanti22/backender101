@@ -10,10 +10,10 @@ import java.util.UUID;
 
 public interface TransactionService {
 
-    LastFiveTransactionResponse getLastFiveTransactions(UUID accountId);
+    LastFiveTransactionResponse getLastFiveTransactions(UUID accountId, UUID customerId);
 
-    DepositResponse performDeposit(DepositRequest request);
+    DepositResponse performDeposit(DepositRequest request, UUID customerId);
 
-    WithdrawResponse performWithdraw(WithdrawRequest request);
+    WithdrawResponse performWithdraw(WithdrawRequest request, UUID customerId);
 
 }

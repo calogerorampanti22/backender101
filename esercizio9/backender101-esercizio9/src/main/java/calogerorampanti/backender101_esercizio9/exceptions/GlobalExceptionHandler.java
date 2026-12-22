@@ -3,6 +3,7 @@ package calogerorampanti.backender101_esercizio9.exceptions;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,7 +34,12 @@ public class GlobalExceptionHandler {
                 .body(e.getMessage());
     }
 
-
+    @ExceptionHandler(AccessToAccountBalanceDeniedException.class)
+    public ResponseEntity<String> handleForbiddenExceptions(RuntimeException e) {
+        return ResponseEntity
+                .status(HttpStatus.FORBIDDEN)
+                .body(e.getMessage());
+    }
 
     // Exception handler per la validazione dei PathVariable UUID
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -62,5 +68,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(e.getMessage());
+    }
+
+    // Exception handler per username o password sbagliati
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<String> handleBadCredentialsException(BadCredentialsException e) {
+
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body("Invalid username or password");
     }
 }

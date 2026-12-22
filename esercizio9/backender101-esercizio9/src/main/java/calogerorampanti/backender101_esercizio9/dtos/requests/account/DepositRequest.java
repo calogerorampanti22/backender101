@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public record DepositRequest(
 
-        @NotNull(message = "customerId field is mandatory")
+        @NotNull(message = "accountId field is mandatory")
         UUID accountId,
 
         @NotNull(message = "amount field is mandatory")
