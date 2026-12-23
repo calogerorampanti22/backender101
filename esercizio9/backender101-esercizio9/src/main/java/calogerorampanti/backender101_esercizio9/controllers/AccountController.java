@@ -10,7 +10,6 @@ import calogerorampanti.backender101_esercizio9.dtos.response.account.WithdrawRe
 import calogerorampanti.backender101_esercizio9.services.AccountService;
 import calogerorampanti.backender101_esercizio9.services.TransactionService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;

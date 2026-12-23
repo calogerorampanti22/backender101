@@ -7,7 +7,6 @@ import calogerorampanti.backender101_esercizio9.exceptions.CustomerNotFoundExcep
 import calogerorampanti.backender101_esercizio9.mappers.CustomerMapper;
 import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
 import calogerorampanti.backender101_esercizio9.repositories.CustomersRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

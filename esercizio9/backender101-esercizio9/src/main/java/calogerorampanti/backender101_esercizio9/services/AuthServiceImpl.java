@@ -15,7 +15,6 @@ import calogerorampanti.backender101_esercizio9.repositories.CustomersRepository
 import calogerorampanti.backender101_esercizio9.repositories.UsersRepository;
 import calogerorampanti.backender101_esercizio9.security.TokenIssuerService;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;

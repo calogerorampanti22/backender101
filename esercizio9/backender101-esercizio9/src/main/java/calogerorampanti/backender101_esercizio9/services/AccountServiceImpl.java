@@ -12,7 +12,6 @@ import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
 import calogerorampanti.backender101_esercizio9.repositories.CustomersRepository;
 import org.iban4j.CountryCode;
 import org.iban4j.Iban;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
