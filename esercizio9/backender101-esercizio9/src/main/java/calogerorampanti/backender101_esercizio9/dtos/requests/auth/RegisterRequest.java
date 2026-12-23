@@ -2,6 +2,7 @@ package calogerorampanti.backender101_esercizio9.dtos.requests.auth;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record RegisterRequest(
@@ -22,6 +23,7 @@ public record RegisterRequest(
         @NotBlank(message = "lastName must contain at least one non white space character")
         String lastName,
 
+        @NotNull
         @Min(value = 18, message = "You must be of legal age")
         Integer age,
 

@@ -8,10 +8,7 @@ import calogerorampanti.backender101_esercizio9.dtos.response.account.WithdrawRe
 import calogerorampanti.backender101_esercizio9.entities.Account;
 import calogerorampanti.backender101_esercizio9.entities.Transaction;
 import calogerorampanti.backender101_esercizio9.entities.TransactionType;
-import calogerorampanti.backender101_esercizio9.exceptions.AccountBalanceTooHighException;
-import calogerorampanti.backender101_esercizio9.exceptions.AccountBalanceTooLowException;
-import calogerorampanti.backender101_esercizio9.exceptions.AccountNotFoundException;
-import calogerorampanti.backender101_esercizio9.exceptions.TransactionsNotFoundException;
+import calogerorampanti.backender101_esercizio9.exceptions.*;
 import calogerorampanti.backender101_esercizio9.mappers.TransactionMapper;
 import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
 import calogerorampanti.backender101_esercizio9.repositories.TransactionsRepository;
@@ -40,13 +37,18 @@ public class TransactionServiceImpl implements TransactionService {
     private TransactionMapper transactionMapper;
 
     @Override
-    public LastFiveTransactionResponse getLastFiveTransactions(UUID accountId) {
+    public LastFiveTransactionResponse getLastFiveTransactions(UUID accountId, UUID customerId) {
 
         // Verifico se esiste un account con l'account id passato
         Optional<Account> account = accountsRepository.findById(accountId);
         // Se non esiste lancio un'eccezione NOT_FOUND
         if(account.isEmpty()) {
             throw new AccountNotFoundException("Account with id " + accountId + " not found");
+        }
+
+        // Se l'account non appartiene all'utente con il customerId passato lancio un'eccezione FORBIDDEN
+        if(!account.get().getCustomerId().equals(customerId)) {
+            throw new AccessToAccountBalanceDeniedException("Access denied");
         }
 
         // Recupero le ultime 5 transazioni di quell'account
@@ -61,12 +63,17 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     @Transactional
-    public DepositResponse performDeposit(DepositRequest request) {
+    public DepositResponse performDeposit(DepositRequest request, UUID customerId) {
 
         // Controllo se esiste nel database un account con l'accountId passato nella request
         Optional<Account> accountToDeposit = accountsRepository.findById(request.accountId());
         if(accountToDeposit.isEmpty()) {
             throw new AccountNotFoundException("Account with id " + request.accountId() + " not found");
+        }
+
+        // Controllo se l'account appartiene all'utente che sta facendo la richiesta di deposito
+        if(!accountToDeposit.get().getCustomerId().equals(customerId)) {
+            throw new AccessToAccountBalanceDeniedException("Access denied");
         }
 
         // Mi assicuro che il valore del deposito sommato al balance dell'account non superi la soglia massima
@@ -101,12 +108,17 @@ public class TransactionServiceImpl implements TransactionService {
 
     @Override
     @Transactional
-    public WithdrawResponse performWithdraw(WithdrawRequest request) {
+    public WithdrawResponse performWithdraw(WithdrawRequest request, UUID customerId) {
 
         // Controllo se esiste nel database un account con l'accountId passato nella request
         Optional<Account> accountToWithdraw = accountsRepository.findById(request.accountId());
         if(accountToWithdraw.isEmpty()) {
             throw new AccountNotFoundException("Account with id " + request.accountId() + " not found");
+        }
+
+        // Controllo se l'account appartiene all'utente che sta facendo la richiesta di deposito
+        if(!accountToWithdraw.get().getCustomerId().equals(customerId)) {
+            throw new AccessToAccountBalanceDeniedException("Access denied");
         }
 
         // Mi assicuro che il valore del prelievo sottratto al balance dell'account non sia minore di 0

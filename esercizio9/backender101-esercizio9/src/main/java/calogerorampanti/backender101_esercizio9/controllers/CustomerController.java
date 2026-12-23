@@ -2,10 +2,11 @@ package calogerorampanti.backender101_esercizio9.controllers;
 
 import calogerorampanti.backender101_esercizio9.dtos.response.customer.GetCustomerInfoResponse;
 import calogerorampanti.backender101_esercizio9.services.CustomerService;
-import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -16,8 +17,10 @@ public class CustomerController {
     @Autowired
     private CustomerService customerService;
 
-    @GetMapping("/{customerId}")
-    public ResponseEntity<GetCustomerInfoResponse> getCustomerInfo(@Valid @PathVariable UUID customerId) {
+    @GetMapping("/me")
+    public ResponseEntity<GetCustomerInfoResponse> getCustomerInfo(@AuthenticationPrincipal Jwt jwt) {
+
+        UUID customerId = UUID.fromString(jwt.getClaimAsString("customerId"));
 
         return ResponseEntity
                 .status(HttpStatus.OK)

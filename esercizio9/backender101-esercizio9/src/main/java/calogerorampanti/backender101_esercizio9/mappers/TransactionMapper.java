@@ -19,7 +19,7 @@ public interface TransactionMapper {
 
     // LastFiveTransactionResponse
     @Mapping(source = "account.iban", target = "accountIban")
-    LastFiveTransactionResponse toLastFiveTransactionResponse(List<Transaction> transactionResponses, Account account);
+    LastFiveTransactionResponse toLastFiveTransactionResponse(List<Transaction> lastFiveTransactions, Account account);
 
     // DepositResponse
     @Mapping(source = "account.accountId", target = "accountId")
