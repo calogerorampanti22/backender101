@@ -28,7 +28,10 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<sonar.projectKey>backender101</sonar.projectKey>
+		<sonar.host.url>http://localhost:9000</sonar.host.url>
 	</properties>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -136,6 +139,12 @@
 
 					</annotationProcessorPaths>
 				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.sonarsource.scanner.maven</groupId>
+				<artifactId>sonar-maven-plugin</artifactId>
+				<version>5.9.0.7382</version>
 			</plugin>
 		</plugins>
 	</build>
