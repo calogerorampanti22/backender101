@@ -26,26 +26,32 @@ import java.time.LocalDateTime;
 
 @Service
 public class AuthServiceImpl implements AuthService {
-    @Autowired
-    private UsersRepository usersRepository;
 
-    @Autowired
-    private AuthMapper authMapper;
+    private final UsersRepository usersRepository;
 
-    @Autowired
-    private CustomerMapper customerMapper;
+    private final CustomersRepository customersRepository;
 
-    @Autowired
-    private CustomersRepository customersRepository;
+    private final AuthMapper authMapper;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    private final CustomerMapper customerMapper;
 
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    private final PasswordEncoder passwordEncoder;
 
-    @Autowired
-    private TokenIssuerService tokenIssuerService;
+    private final AuthenticationManager authenticationManager;
+
+    private final TokenIssuerService tokenIssuerService;
+
+    public AuthServiceImpl(UsersRepository usersRepository, CustomersRepository customersRepository, AuthMapper authMapper,
+                           CustomerMapper customerMapper, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
+                           TokenIssuerService tokenIssuerService) {
+        this.usersRepository = usersRepository;
+        this.customersRepository = customersRepository;
+        this.authMapper = authMapper;
+        this.customerMapper = customerMapper;
+        this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
+        this.tokenIssuerService = tokenIssuerService;
+    }
 
     @Override
     @Transactional

@@ -23,11 +23,13 @@ import java.util.UUID;
 @RequestMapping("/api/v1/account")
 public class AccountController {
 
-    @Autowired
-    private AccountService accountService;
+    private final AccountService accountService;
+    private final TransactionService transactionService;
 
-    @Autowired
-    private TransactionService transactionService;
+    public AccountController(AccountService accountService, TransactionService transactionService) {
+        this.accountService = accountService;
+        this.transactionService = transactionService;
+    }
 
     @PostMapping("/create")
     public ResponseEntity<CreateNewAccountResponse> createNewAccount(@AuthenticationPrincipal Jwt jwt) {

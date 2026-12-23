@@ -27,14 +27,17 @@ public class TransactionServiceImpl implements TransactionService {
 
     private final BigDecimal MAX_POSSIBLE_BALANCE = new BigDecimal("999999999999999.9999");
 
-    @Autowired
-    private TransactionsRepository transactionsRepository;
+    private final TransactionsRepository transactionsRepository;
 
-    @Autowired
-    private AccountsRepository accountsRepository;
+    private final AccountsRepository accountsRepository;
 
-    @Autowired
-    private TransactionMapper transactionMapper;
+    private final TransactionMapper transactionMapper;
+
+    public TransactionServiceImpl(TransactionsRepository transactionsRepository,  AccountsRepository accountsRepository, TransactionMapper transactionMapper) {
+        this.transactionsRepository = transactionsRepository;
+        this.accountsRepository = accountsRepository;
+        this.transactionMapper = transactionMapper;
+    }
 
     @Override
     public LastFiveTransactionResponse getLastFiveTransactions(UUID accountId, UUID customerId) {

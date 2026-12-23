@@ -14,8 +14,12 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/v1/customer")
 public class CustomerController {
-    @Autowired
-    private CustomerService customerService;
+
+    private final CustomerService customerService;
+
+    public CustomerController(CustomerService customerService) {
+        this.customerService = customerService;
+    }
 
     @GetMapping("/me")
     public ResponseEntity<GetCustomerInfoResponse> getCustomerInfo(@AuthenticationPrincipal Jwt jwt) {

@@ -23,14 +23,15 @@ import java.util.UUID;
 @Service
 public class AccountServiceImpl implements AccountService {
 
-    @Autowired
-    private AccountsRepository accountsRepository;
+    private final AccountsRepository accountsRepository;
+    private final CustomersRepository customersRepository;
+    private final AccountMapper accountMapper;
 
-    @Autowired
-    private CustomersRepository customersRepository;
-
-    @Autowired
-    private AccountMapper accountMapper;
+    private AccountServiceImpl(AccountsRepository accountsRepository, CustomersRepository customersRepository, AccountMapper accountMapper) {
+        this.accountsRepository = accountsRepository;
+        this.customersRepository = customersRepository;
+        this.accountMapper = accountMapper;
+    }
 
     @Override
     public GetAccountBalanceResponse getAccountBalance(UUID accountId, UUID customerId) {

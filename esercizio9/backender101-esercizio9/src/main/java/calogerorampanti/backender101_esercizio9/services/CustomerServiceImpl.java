@@ -17,15 +17,17 @@ import java.util.UUID;
 @Service
 public class CustomerServiceImpl implements CustomerService {
 
-    @Autowired
-    private CustomersRepository customersRepository;
+    private final CustomersRepository customersRepository;
 
-    @Autowired
-    private AccountsRepository accountsRepository;
+    private final AccountsRepository accountsRepository;
 
-    @Autowired
-    private CustomerMapper customerMapper;
+    private final CustomerMapper customerMapper;
 
+    public CustomerServiceImpl(CustomersRepository customersRepository, AccountsRepository accountsRepository, CustomerMapper customerMapper) {
+        this.customersRepository = customersRepository;
+        this.accountsRepository = accountsRepository;
+        this.customerMapper = customerMapper;
+    }
 
     @Override
     public GetCustomerInfoResponse getCustomer(UUID customerId) {
