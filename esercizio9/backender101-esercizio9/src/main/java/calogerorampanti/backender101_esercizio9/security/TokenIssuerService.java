@@ -1,6 +1,7 @@
 package calogerorampanti.backender101_esercizio9.security;
 
 import calogerorampanti.backender101_esercizio9.entities.User;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -17,9 +18,11 @@ import java.time.temporal.ChronoUnit;
 public class TokenIssuerService {
 
     private final JwtEncoder jwtEncoder;
+    private final long expirationMs;
 
-    public TokenIssuerService(JwtEncoder jwtEncoder) {
+    public TokenIssuerService(JwtEncoder jwtEncoder, @Value("${jwt.expiration-ms}") long expirationMs) {
         this.jwtEncoder = jwtEncoder;
+        this.expirationMs = expirationMs;
     }
 
     public String issueToken(Authentication authentication) {
@@ -35,7 +38,7 @@ public class TokenIssuerService {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject(authentication.getName())
                 .issuedAt(now)
-                .expiresAt(now.plus(1, ChronoUnit.HOURS))
+                .expiresAt(now.plusMillis(expirationMs))
                 .claim("scope", scopes)
                 .claim("customerId", user.getCustomerId().toString())
                 .build();
