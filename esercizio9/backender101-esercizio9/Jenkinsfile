@@ -1,32 +1,36 @@
-dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
-    pipeline {
-        agent any
+pipeline {
+    agent any
 
-        tools {
-            jdk 'jdk25'
+    tools {
+        jdk 'jdk25'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
         }
 
-        stages {
-            stage('Checkout') {
-                steps {
-                    checkout scm
-                }
-            }
-
-            stage('Build') {
-                steps {
+        stage('Build') {
+            steps {
+                dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
                     sh './mvnw clean compile'
                 }
             }
+        }
 /*
-            stage('Test') {
-                steps {
+        stage('Test') {
+            steps {
+                dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
                     sh './mvnw test'
                 }
             }
+        }
 */
-            stage('SonarQube') {
-                steps {
+        stage('SonarQube') {
+            steps {
+                dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                         sh '''
                         ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
@@ -37,21 +41,23 @@ dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
                     }
                 }
             }
+        }
 
-            stage('Package') {
-                steps {
+        stage('Package') {
+            steps {
+                dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
                     sh './mvnw package -DskipTests'
                 }
             }
         }
+    }
 
-        post {
-            success {
-                echo 'Pipeline completata con successo'
-            }
-            failure {
-                echo 'Pipeline fallita'
-            }
+    post {
+        success {
+            echo 'Pipeline completata con successo'
+        }
+        failure {
+            echo 'Pipeline fallita'
         }
     }
 }
