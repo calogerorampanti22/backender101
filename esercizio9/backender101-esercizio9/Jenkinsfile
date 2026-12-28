@@ -34,7 +34,7 @@ pipeline {
                     withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                         sh '''
                         ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                        -Dsonar.projectKey=backender101-esercizio9 \
+                        -Dsonar.projectKey=backender101 \
                         -Dsonar.host.url=http://sonarqube:9000 \
                         -Dsonar.token=$SONAR_TOKEN
                     '''
