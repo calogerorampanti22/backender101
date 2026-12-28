@@ -1,4 +1,17 @@
 services:
+
+  backend:
+    build:
+      context: ./backender101-esercizio9
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: postgres:latest
     container_name: postgres_db
@@ -8,8 +21,14 @@ services:
       - ./.env
     volumes:
       - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   sonarqube:
+    profiles: [ "sonarqube" ]
     image: sonarqube:community
     container_name: sonarqube
     depends_on:
@@ -23,6 +42,7 @@ services:
       - sonarqube_data:/opt/sonarqube/data
 
   sonarqube_db:
+    profiles: [ "sonarqube" ]
     image: postgres:latest
     container_name: sonarqube_db
     env_file:
@@ -30,7 +50,7 @@ services:
     volumes:
       - sonarqube_db_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: [ "CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB" ]
       interval: 5s
       timeout: 5s
       retries: 10
