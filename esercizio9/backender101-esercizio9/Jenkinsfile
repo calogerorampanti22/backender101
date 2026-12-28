@@ -1,0 +1,57 @@
+dir('esercizio9/backender101-esercizio9/Jenkinsfile') {
+    pipeline {
+        agent any
+
+        tools {
+            jdk 'jdk25'
+        }
+
+        stages {
+            stage('Checkout') {
+                steps {
+                    checkout scm
+                }
+            }
+
+            stage('Build') {
+                steps {
+                    sh './mvnw clean compile'
+                }
+            }
+/*
+            stage('Test') {
+                steps {
+                    sh './mvnw test'
+                }
+            }
+*/
+            stage('SonarQube') {
+                steps {
+                    withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                        sh '''
+                        ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=backender101-esercizio9 \
+                        -Dsonar.host.url=http://sonarqube:9000 \
+                        -Dsonar.token=$SONAR_TOKEN
+                    '''
+                    }
+                }
+            }
+
+            stage('Package') {
+                steps {
+                    sh './mvnw package -DskipTests'
+                }
+            }
+        }
+
+        post {
+            success {
+                echo 'Pipeline completata con successo'
+            }
+            failure {
+                echo 'Pipeline fallita'
+            }
+        }
+    }
+}
