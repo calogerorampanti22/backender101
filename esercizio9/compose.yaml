@@ -10,7 +10,6 @@ services:
       - postgres_data:/var/lib/postgresql
 
   sonarqube:
-    profiles: ["sonarqube"]
     image: sonarqube:community
     container_name: sonarqube
     depends_on:
@@ -24,7 +23,6 @@ services:
       - sonarqube_data:/opt/sonarqube/data
 
   sonarqube_db:
-    profiles: [ "sonarqube" ]
     image: postgres:latest
     container_name: sonarqube_db
     env_file:
