@@ -1,4 +1,17 @@
 services:
+
+  backend:
+    build:
+      context: ./backender101-esercizio9
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    depends_on:
+      database:
+        condition: service_healthy
+
   database:
     image: postgres:latest
     container_name: postgres_db
