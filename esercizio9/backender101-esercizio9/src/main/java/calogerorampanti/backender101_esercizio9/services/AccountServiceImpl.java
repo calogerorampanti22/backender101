@@ -8,8 +8,8 @@ import calogerorampanti.backender101_esercizio9.exceptions.AccessToAccountBalanc
 import calogerorampanti.backender101_esercizio9.exceptions.AccountNotFoundException;
 import calogerorampanti.backender101_esercizio9.exceptions.CustomerNotFoundException;
 import calogerorampanti.backender101_esercizio9.mappers.AccountMapper;
-import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
-import calogerorampanti.backender101_esercizio9.repositories.CustomersRepository;
+import calogerorampanti.backender101_esercizio9.repositories.AccountsNativeRepository;
+import calogerorampanti.backender101_esercizio9.repositories.CustomersNativeRepository;
 import org.iban4j.CountryCode;
 import org.iban4j.Iban;
 import org.springframework.stereotype.Service;
@@ -22,20 +22,20 @@ import java.util.UUID;
 @Service
 public class AccountServiceImpl implements AccountService {
 
-    private final AccountsRepository accountsRepository;
-    private final CustomersRepository customersRepository;
+    private final AccountsNativeRepository accountsNativeRepository;
+    private final CustomersNativeRepository customersNativeRepository;
     private final AccountMapper accountMapper;
 
-    private AccountServiceImpl(AccountsRepository accountsRepository, CustomersRepository customersRepository, AccountMapper accountMapper) {
-        this.accountsRepository = accountsRepository;
-        this.customersRepository = customersRepository;
+    private AccountServiceImpl(AccountsNativeRepository accountsNativeRepository, CustomersNativeRepository customersNativeRepository, AccountMapper accountMapper) {
+        this.accountsNativeRepository = accountsNativeRepository;
+        this.customersNativeRepository = customersNativeRepository;
         this.accountMapper = accountMapper;
     }
 
     @Override
     public GetAccountBalanceResponse getAccountBalance(UUID accountId, UUID customerId) {
         // Verifico se esiste un Account con l'accountId passato nella request
-        Optional<Account> account = accountsRepository.findById(accountId);
+        Optional<Account> account = accountsNativeRepository.findById(accountId);
 
         // Se non esiste lancio un'eccezione NOT_FOUND
         if(account.isEmpty()) {
@@ -54,7 +54,7 @@ public class AccountServiceImpl implements AccountService {
     public CreateNewAccountResponse createNewAccount(UUID customerId) {
 
         // Controllo se non esiste un cliente con il customerId passato nella request
-        Optional<Customer> customer = customersRepository.findById(customerId);
+        Optional<Customer> customer = customersNativeRepository.findById(customerId);
         if(customer.isEmpty()) {
             throw new CustomerNotFoundException("Customer with id " + customerId + " not found");
         }
@@ -67,7 +67,7 @@ public class AccountServiceImpl implements AccountService {
                 .build();
 
         // Salvo sul database e converto in CreateNewAccountResponse
-        return accountMapper.toCreateNewAccountResponse(accountsRepository.save(accountToCreate), customer.get());
+        return accountMapper.toCreateNewAccountResponse(accountsNativeRepository.save(accountToCreate), customer.get());
 
     }
 }

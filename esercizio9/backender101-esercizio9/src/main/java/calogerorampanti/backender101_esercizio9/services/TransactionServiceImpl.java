@@ -10,8 +10,8 @@ import calogerorampanti.backender101_esercizio9.entities.Transaction;
 import calogerorampanti.backender101_esercizio9.entities.TransactionType;
 import calogerorampanti.backender101_esercizio9.exceptions.*;
 import calogerorampanti.backender101_esercizio9.mappers.TransactionMapper;
-import calogerorampanti.backender101_esercizio9.repositories.AccountsRepository;
-import calogerorampanti.backender101_esercizio9.repositories.TransactionsRepository;
+import calogerorampanti.backender101_esercizio9.repositories.AccountsNativeRepository;
+import calogerorampanti.backender101_esercizio9.repositories.TransactionsNativeRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -26,15 +26,15 @@ public class TransactionServiceImpl implements TransactionService {
 
     private final BigDecimal MAX_POSSIBLE_BALANCE = new BigDecimal("999999999999999.9999");
 
-    private final TransactionsRepository transactionsRepository;
+    private final TransactionsNativeRepository transactionsNativeRepository;
 
-    private final AccountsRepository accountsRepository;
+    private final AccountsNativeRepository accountsNativeRepository;
 
     private final TransactionMapper transactionMapper;
 
-    public TransactionServiceImpl(TransactionsRepository transactionsRepository,  AccountsRepository accountsRepository, TransactionMapper transactionMapper) {
-        this.transactionsRepository = transactionsRepository;
-        this.accountsRepository = accountsRepository;
+    public TransactionServiceImpl(TransactionsNativeRepository transactionsNativeRepository, AccountsNativeRepository accountsNativeRepository, TransactionMapper transactionMapper) {
+        this.transactionsNativeRepository = transactionsNativeRepository;
+        this.accountsNativeRepository = accountsNativeRepository;
         this.transactionMapper = transactionMapper;
     }
 
@@ -42,7 +42,7 @@ public class TransactionServiceImpl implements TransactionService {
     public LastFiveTransactionResponse getLastFiveTransactions(UUID accountId, UUID customerId) {
 
         // Verifico se esiste un account con l'account id passato
-        Optional<Account> account = accountsRepository.findById(accountId);
+        Optional<Account> account = accountsNativeRepository.findById(accountId);
         // Se non esiste lancio un'eccezione NOT_FOUND
         if(account.isEmpty()) {
             throw new AccountNotFoundException("Account with id " + accountId + " not found");
@@ -54,7 +54,7 @@ public class TransactionServiceImpl implements TransactionService {
         }
 
         // Recupero le ultime 5 transazioni di quell'account
-        List<Transaction> lastFiveTransactions = transactionsRepository.findTop5ByAccountIdOrderByPerformedAtDesc(accountId);
+        List<Transaction> lastFiveTransactions = transactionsNativeRepository.findTop5ByAccountIdOrderByPerformedAtDesc(accountId);
 
         if(lastFiveTransactions.isEmpty()) {
             throw new TransactionsNotFoundException("Transaction not founded for accountId " + accountId);
@@ -68,7 +68,7 @@ public class TransactionServiceImpl implements TransactionService {
     public DepositResponse performDeposit(DepositRequest request, UUID customerId) {
 
         // Controllo se esiste nel database un account con l'accountId passato nella request
-        Optional<Account> accountToDeposit = accountsRepository.findById(request.accountId());
+        Optional<Account> accountToDeposit = accountsNativeRepository.findById(request.accountId());
         if(accountToDeposit.isEmpty()) {
             throw new AccountNotFoundException("Account with id " + request.accountId() + " not found");
         }
@@ -90,8 +90,8 @@ public class TransactionServiceImpl implements TransactionService {
                 .balanceBeforeTransaction(accountToDeposit.get().getBalance());
 
         // Sommo la transazione al balance dell'account e aggiorno il record sul database
-        accountToDeposit.get().setBalance(accountToDeposit.get().getBalance().add(request.amount()));
-        accountsRepository.save(accountToDeposit.get());
+        BigDecimal newBalance = accountToDeposit.get().getBalance().add(request.amount());
+        accountsNativeRepository.updateBalance(accountToDeposit.get().getAccountId(), newBalance);
 
         // Imposto i campi rimanenti
         Transaction transactionToPerform = transactionToPerformBuilder
@@ -101,7 +101,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .build();
 
         // Salvo la transazione sul database
-        transactionsRepository.save(transactionToPerform);
+        transactionsNativeRepository.save(transactionToPerform);
 
         // Restituisco il DTO response
         return transactionMapper.toDepositResponse(transactionToPerform, accountToDeposit.get());
@@ -113,7 +113,7 @@ public class TransactionServiceImpl implements TransactionService {
     public WithdrawResponse performWithdraw(WithdrawRequest request, UUID customerId) {
 
         // Controllo se esiste nel database un account con l'accountId passato nella request
-        Optional<Account> accountToWithdraw = accountsRepository.findById(request.accountId());
+        Optional<Account> accountToWithdraw = accountsNativeRepository.findById(request.accountId());
         if(accountToWithdraw.isEmpty()) {
             throw new AccountNotFoundException("Account with id " + request.accountId() + " not found");
         }
@@ -135,8 +135,8 @@ public class TransactionServiceImpl implements TransactionService {
                 .balanceBeforeTransaction(accountToWithdraw.get().getBalance());
 
         // Sottraggo l'importo della transazione al balance dell'account e aggiorno il record sul database
-        accountToWithdraw.get().setBalance(accountToWithdraw.get().getBalance().subtract(request.amount()));
-        accountsRepository.save(accountToWithdraw.get());
+        BigDecimal newBalance = accountToWithdraw.get().getBalance().subtract(request.amount());
+        accountsNativeRepository.updateBalance(accountToWithdraw.get().getAccountId(), newBalance);
 
         // Imposto i campi rimanenti
         Transaction transactionToPerform = transactionToPerformBuilder
@@ -146,7 +146,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .build();
 
         // Salvo la transazione sul database
-        transactionsRepository.save(transactionToPerform);
+        transactionsNativeRepository.save(transactionToPerform);
 
         // Restituisco il DTO response
         return transactionMapper.toWithdrawResponse(transactionToPerform, accountToWithdraw.get());

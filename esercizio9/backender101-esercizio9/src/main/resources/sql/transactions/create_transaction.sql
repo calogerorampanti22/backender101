@@ -1,0 +1,2 @@
+INSERT INTO transactions (transaction_id, account_id, amount, balance_before_transaction, balance_after_transaction, transaction_type, performed_at)
+VALUES (:transaction_id, :account_id, :amount, :balance_before_transaction, :balance_after_transaction, :transaction_type, :performed_at)

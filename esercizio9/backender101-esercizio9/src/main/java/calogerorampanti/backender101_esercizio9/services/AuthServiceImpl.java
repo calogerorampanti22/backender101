@@ -11,8 +11,8 @@ import calogerorampanti.backender101_esercizio9.exceptions.CustomerAlreadyExists
 import calogerorampanti.backender101_esercizio9.exceptions.UsernameAlreadyExistsException;
 import calogerorampanti.backender101_esercizio9.mappers.AuthMapper;
 import calogerorampanti.backender101_esercizio9.mappers.CustomerMapper;
-import calogerorampanti.backender101_esercizio9.repositories.CustomersRepository;
-import calogerorampanti.backender101_esercizio9.repositories.UsersRepository;
+import calogerorampanti.backender101_esercizio9.repositories.CustomersNativeRepository;
+import calogerorampanti.backender101_esercizio9.repositories.UsersNativeRepository;
 import calogerorampanti.backender101_esercizio9.security.TokenIssuerService;
 import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,9 +26,9 @@ import java.time.LocalDateTime;
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    private final UsersRepository usersRepository;
+    private final UsersNativeRepository usersNativeRepository;
 
-    private final CustomersRepository customersRepository;
+    private final CustomersNativeRepository customersNativeRepository;
 
     private final AuthMapper authMapper;
 
@@ -40,11 +40,11 @@ public class AuthServiceImpl implements AuthService {
 
     private final TokenIssuerService tokenIssuerService;
 
-    public AuthServiceImpl(UsersRepository usersRepository, CustomersRepository customersRepository, AuthMapper authMapper,
+    public AuthServiceImpl(UsersNativeRepository usersNativeRepository, CustomersNativeRepository customersNativeRepository, AuthMapper authMapper,
                            CustomerMapper customerMapper, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager,
                            TokenIssuerService tokenIssuerService) {
-        this.usersRepository = usersRepository;
-        this.customersRepository = customersRepository;
+        this.usersNativeRepository = usersNativeRepository;
+        this.customersNativeRepository = customersNativeRepository;
         this.authMapper = authMapper;
         this.customerMapper = customerMapper;
         this.passwordEncoder = passwordEncoder;
@@ -57,7 +57,7 @@ public class AuthServiceImpl implements AuthService {
     public RegisterResponse register(RegisterRequest request) {
 
         // Controllo se esiste già uno User con lo username passato nella request
-        if(usersRepository.existsByUsername(request.username())) {
+        if(usersNativeRepository.existsByUsername(request.username())) {
             throw new UsernameAlreadyExistsException("Username " + request.username() + " is already taken. Please choose another one");
         }
 
@@ -66,7 +66,7 @@ public class AuthServiceImpl implements AuthService {
 
 
         // Controllo se esiste già un cliente con lo stesso taxId
-        if(customersRepository.existsByTaxId(customerToRegister.getTaxId())) { // Se esiste già ritorno un'eccezione CONFLICT
+        if(customersNativeRepository.existsByTaxId(customerToRegister.getTaxId())) { // Se esiste già ritorno un'eccezione CONFLICT
             throw new CustomerAlreadyExistsException("Customer with taxId " + customerToRegister.getTaxId() + " already exists");
         }
 
@@ -74,7 +74,7 @@ public class AuthServiceImpl implements AuthService {
         customerToRegister.setCreatedAt(LocalDateTime.now());
 
         // Creo il nuovo Customer
-        Customer newCustomer = customersRepository.save(customerToRegister);
+        Customer newCustomer = customersNativeRepository.save(customerToRegister);
 
         // Creo il nuovo User
         User newUser = User.builder()
@@ -84,7 +84,7 @@ public class AuthServiceImpl implements AuthService {
                 .customerId(newCustomer.getCustomerId())
                 .build();
 
-        usersRepository.save(newUser);
+        usersNativeRepository.save(newUser);
 
         return authMapper.toRegisterResponse(newCustomer, newUser);
     }
