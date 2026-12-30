@@ -27,7 +27,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("CustomerServiceImpl unit tests")
-public class CustomerServiceImplTest {
+class CustomerServiceImplTest {
 
     @Mock
     private CustomersRepository customersRepository;
